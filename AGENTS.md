@@ -1,6 +1,6 @@
 # Cara tim RT 007 bekerja dengan AI
 
-Berlaku untuk Luqman, Hanif, dan Safia serta semua asisten AI yang membantu di repo ini. Sesuai bagian I dan J template proposal, setiap kode dari AI dicatat di `AI-LOG.md` dan harus dapat dijelaskan oleh anggota tim saat ujian lisan. Tim juga mencatat **setiap prompt proyek**, termasuk pertanyaan, revisi, debugging, dan review yang hanya menghasilkan penjelasan.
+Berlaku untuk Luqman, Hanif, dan Safia serta semua asisten AI yang membantu di repo ini. Sesuai bagian I dan J template proposal, setiap kode dari AI dicatat di `AI-LOG.md` dan harus dapat dijelaskan oleh anggota tim saat ujian lisan.
 
 ## Mulai dari satu issue GitHub
 
@@ -11,16 +11,14 @@ Anggota cukup memulai chat dengan “Aku Hanif, sekarang mengerjakan issue #3. B
 3. Di laptop tim, folder `FinalProject/Web-RT/` adalah **sumber baca** dan folder sejajar `FinalProject/sistem-informasi-rt/` adalah **repo tujuan**. Baca kembali versi di repo tujuan sebelum menyalin atau mengubah kode. Ambil bagian yang relevan, termasuk ketika satu file berisi beberapa fitur. Jaga perubahan rekan. Lewati `.git`, `.env` privat, data warga, `vendor`, `node_modules`, dan cache dari sumber. Jika sumber belum tersedia, minta path atau file terkait.
 4. Untuk implementasi, pakai branch issue dari repo tujuan. Kerjakan tindakan GitHub seperti push, PR, atau merge sesuai permintaan anggota. Sebelum review, jelaskan perubahan, cara mengujinya, dan satu alur kode yang perlu dipahami PIC untuk presentasi.
 
-## Catat setiap prompt ke AI-LOG.md
+## Catatan bantuan AI terkait kode
 
-- Setiap pesan pengguna yang berkaitan dengan proyek mendapat **satu entri** di `AI-LOG.md` pada root repo tujuan, di branch kerja yang sama. Berlaku sejak prompt pembuka. Catat juga koreksi singkat, ide yang ditolak, dan bantuan tanpa perubahan kode. Pakai format pada file log.
-- Simpan teks prompt asli. Samarkan kata sandi, token dan data pribadi warga memakai `[disamarkan]`. Catat tanggal aktual, PIC, issue atau “Umum”, serta alat AI. Tambahkan model hanya jika diketahui.
-- Sebelum mengakhiri respons, baca log terbaru, tambahkan hasil aktual untuk prompt itu, lalu cek bahwa entri tersimpan. Sebut file/fungsi dan keputusan pemakaian kode bila diketahui. Bedakan kode hasil AI, adaptasi kode lama, dan saran. Cantumkan pengujian yang benar-benar dijalankan. Jika adopsi atau pemeriksaan manusia masih menunggu, tulis demikian. PIC melengkapi keputusan setelah review.
-- Tambahkan di akhir dan pertahankan entri orang lain. Saat melanjutkan proses yang terputus, periksa apakah **giliran percakapan yang sama** sudah tercatat. Jika dua branch bentrok di log, pertahankan entri kedua branch. Sertakan perubahan log saat commit pekerjaan issue.
-- Jika akses hanya baca, berikan blok entri siap tempel dan beri tahu bahwa penyimpanan perlu dilakukan PIC. Untuk kode yang diterima lewat autocomplete atau chat lain, PIC mencatat bagian kode dan asalnya pada log, secara manual atau dengan meminta asisten editor menambahkannya. Jika tidak ada prompt tertulis, nyatakan “autocomplete”. Riwayat lama hanya diisi dari bukti yang tersedia.
+Catat bantuan AI yang langsung berkaitan dengan kode proyek: pembuatan atau adaptasi kode, debugging, penulisan tes, serta penjelasan atau review fungsi tertentu. Pertanyaan tentang penggunaan GitHub atau Copilot, pembagian tugas, isi issue secara umum, dan penyusunan dokumen tim dilewati. Jika percakapan bercampur, cukup catat bagian teknis yang terkait kode.
 
-## Coba pada chat pertama
+Ringkas maksud permintaan dengan kata-kata sendiri dalam satu kalimat. Hindari kutipan chat, kredensial, dan data pribadi. Cantumkan file atau fungsi, bantuan yang benar-benar diberikan, status pemakaian jika diketahui, serta hasil uji aktual jika ada. Catat juga kode dari autocomplete yang dipakai.
 
-> Aku [nama], sekarang mengerjakan issue #[nomor]. Baca AGENTS.md di sistem-informasi-rt. Jelaskan target issue dan file dari Web-RT yang relevan. Catat prompt ini dan setiap prompt lanjutanku ke AI-LOG.md. Untuk langkah pertama, cukup jelaskan rencananya.
+Sebelum mengakhiri respons terkait kode, tambahkan entri ke akhir AI-LOG.md di branch kerja. Pertahankan entri anggota lain dan hindari duplikasi. Jika akses hanya baca, berikan entri siap tempel.
 
-Cek perubahan `AI-LOG.md` di Source Control setelah respons pertama. Jika belum ada, periksa apakah asisten membuka repo tujuan, dapat mengedit file, dan telah membaca brief ini.
+## Contoh memulai sesi
+
+> Aku Hanif, sekarang mengerjakan issue #3. Baca AGENTS.md, lalu jelaskan target issue dan langkah awalnya. Ikuti aturan pencatatan bantuan kode selama sesi ini.
