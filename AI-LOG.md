@@ -31,3 +31,15 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait — `routes/api.php`, `bootstrap/app.php`, controller autentikasi, akun dan audit, middleware, `User`, `Auditable`, `AuditLog`, `config/rt.php`, dan `AuthAccessTest`.
 - Bantuan AI dan pemakaian — Mengadaptasi autentikasi Sanctum, matriks izin, pencabutan token, dan pencatatan audit dari Web-RT pada branch `feat/2-login-hak-akses`. Menambahkan panduan akun pengurus pertama dan matriks izin sementara di README.
 - Verifikasi — `php artisan test` lulus dengan 8 tes dan 74 assertion di SQLite. Tes mencakup 401, 403, throttle 429, pencabutan token, dan audit tanpa kata sandi. Pint lulus dan `route:list --path=api` menampilkan 11 route.
+
+### 2026-11-29 · Luqman · #4 · Codex
+- Inti permintaan — Memetakan implementasi draft, publikasi, dan akses publik berita serta pengumuman dari Web-RT.
+- Kode terkait — Migrasi `news` dan `announcements`, model `News` dan `Announcement`, trait `GeneratesSlug`, controller admin dan publik, `routes/api.php`, serta `config/rt.php`.
+- Bantuan AI dan pemakaian — Meninjau alur CRUD dan filter waktu tayang, memetakan kode ke repo tujuan, dan merinci skenario uji draft, publikasi, serta kedaluwarsa. Tahap persiapan sebelum implementasi.
+- Verifikasi — Izin `berita.kelola` dan `pengumuman.kelola` dari Issue #2 sudah tersedia. Tes dasar lulus dengan 8 tes dan 74 assertion. Daftar route API belum memuat endpoint berita dan pengumuman.
+
+### 2026-11-29 · Luqman · #4 · Codex
+- Inti permintaan — Mengimplementasikan CRUD draft, publikasi, dan akses publik berita serta pengumuman.
+- Kode terkait — Migrasi `news` dan `announcements`, model `News` dan `Announcement`, trait `GeneratesSlug`, controller admin dan publik, `routes/api.php`, dan `EditorialPublicationTest`.
+- Bantuan AI dan pemakaian — Mengadaptasi kode Web-RT pada branch `feat/4-publikasi-berita-pengumuman`. Menyambungkan izin per modul, menjaga slug ketika judul diedit, dan menyimpan sampul secara privat dengan pratinjau sementara untuk admin.
+- Verifikasi — PHPUnit lulus dengan 13 tes dan 157 assertion di SQLite, termasuk izin admin, alur draft hingga publikasi, batas waktu pengumuman, dan akses sampul. Pint lulus dan daftar route memuat 29 endpoint API.
