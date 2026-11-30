@@ -43,3 +43,9 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait — Migrasi `news` dan `announcements`, model `News` dan `Announcement`, trait `GeneratesSlug`, controller admin dan publik, `routes/api.php`, dan `EditorialPublicationTest`.
 - Bantuan AI dan pemakaian — Mengadaptasi kode Web-RT pada branch `feat/4-publikasi-berita-pengumuman`. Menyambungkan izin per modul, menjaga slug ketika judul diedit, dan menyimpan sampul secara privat dengan pratinjau sementara untuk admin.
 - Verifikasi — PHPUnit lulus dengan 13 tes dan 157 assertion di SQLite, termasuk izin admin, alur draft hingga publikasi, batas waktu pengumuman, dan akses sampul. Pint lulus dan daftar route memuat 29 endpoint API.
+
+### 2026-11-30 · Safia · #7 · Copilot SDK in VS Code
+- Inti permintaan — Mengimplementasikan pencatatan dan koreksi pemasukan/pengeluaran kas dengan bukti privat, izin, audit, dan perlindungan transaksi yang berasal dari pembayaran iuran.
+- Kode terkait — Migrasi kategori/transaksi/iuran, model `Transaction`, `TransactionCategory`, `DueRule`, `Due`, dan `DuePayment`, request/resource/controller transaksi, `KeuanganService`, `routes/api.php`, dan `TransactionManagementTest`.
+- Bantuan AI dan pemakaian — Mengadaptasi alur relevan dari `Web-RT` ke branch `feat/7-catatan-transaksi-kas`; alur pembuatan/verifikasi tagihan iuran tidak diimplementasikan.
+- Verifikasi — PHP 8.3.37: tes fokus lulus (5 tes, 44 assertion), seluruh suite `php artisan test` lulus (18 tes, 201 assertion), dan Pint lulus. `composer test` belum dipakai untuk verifikasi karena script Composer yang ada meneruskan `@no_additional_args` ke `config:clear`, yang ditolak Artisan; perintah Artisan langsung berhasil.
