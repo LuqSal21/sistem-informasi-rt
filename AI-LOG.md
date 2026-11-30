@@ -49,3 +49,14 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait — Migrasi kategori/transaksi/iuran, model `Transaction`, `TransactionCategory`, `DueRule`, `Due`, dan `DuePayment`, request/resource/controller transaksi, `KeuanganService`, `routes/api.php`, dan `TransactionManagementTest`.
 - Bantuan AI dan pemakaian — Mengadaptasi alur relevan dari `Web-RT` ke branch `feat/7-catatan-transaksi-kas`; alur pembuatan/verifikasi tagihan iuran tidak diimplementasikan.
 - Verifikasi — PHP 8.3.37: tes fokus lulus (5 tes, 44 assertion), seluruh suite `php artisan test` lulus (18 tes, 201 assertion), dan Pint lulus. `composer test` belum dipakai untuk verifikasi karena script Composer yang ada meneruskan `@no_additional_args` ke `config:clear`, yang ditolak Artisan; perintah Artisan langsung berhasil.
+### 2026-11-30 · Luqman · #5 · Codex
+- Inti permintaan — Memetakan referensi Web-RT dan skenario pengujian API agenda pengurus dan warga.
+- Kode terkait — Migrasi `create_agenda_table`, model `Agenda`, controller agenda `Admin` dan `Warga`, `routes/api.php`, serta `config/rt.php`.
+- Bantuan AI dan pemakaian — Meninjau skema, validasi waktu, filter dan urutan daftar, serta pemetaan route dan izin untuk persiapan implementasi.
+- Verifikasi — Izin `agenda.kelola` tersedia dan route agenda belum terdaftar pada checkout awal. Pengujian fitur belum dijalankan.
+
+### 2026-11-30 · Luqman · #5 · Codex
+- Inti permintaan — Mengimplementasikan CRUD agenda pengurus serta daftar dan detail agenda warga.
+- Kode terkait — Migrasi `create_agenda_table`, model `Agenda`, controller agenda `Admin` dan `Warga`, `routes/api.php`, dan `AgendaTest`.
+- Bantuan AI dan pemakaian — Mengadaptasi referensi Web-RT pada branch `feat/5-api-agenda-rt`, menyambungkan izin pengurus dan akses warga, serta menormalkan waktu masukan ke zona aplikasi sebelum disimpan.
+- Verifikasi — PHPUnit lulus dengan 15 tes dan 201 assertion di SQLite. Tes agenda mencakup waktu lintas zona, urutan dan filter daftar, validasi, izin, serta perubahan dan penghapusan yang terlihat oleh warga. Pint lulus untuk file PHP terkait dan daftar route menampilkan 7 endpoint agenda.
