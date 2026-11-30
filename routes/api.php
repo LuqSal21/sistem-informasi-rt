@@ -3,8 +3,10 @@
 use App\Http\Controllers\Api\V1\Admin\AgendaController as AdminAgendaController;
 use App\Http\Controllers\Api\V1\Admin\AuditController;
 use App\Http\Controllers\Api\V1\Admin\BeritaController as AdminBeritaController;
+use App\Http\Controllers\Api\V1\Admin\KategoriTransaksiController;
 use App\Http\Controllers\Api\V1\Admin\PenggunaController;
 use App\Http\Controllers\Api\V1\Admin\PengumumanController as AdminPengumumanController;
+use App\Http\Controllers\Api\V1\Admin\TransaksiController;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\Publik\BeritaController as PublikBeritaController;
 use App\Http\Controllers\Api\V1\Publik\PengumumanController as PublikPengumumanController;
@@ -28,6 +30,36 @@ Route::prefix('v1')->group(function () {
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::get('auth/me', [AuthController::class, 'me']);
         Route::put('auth/password', [AuthController::class, 'gantiPassword']);
+
+        Route::get('admin/keuangan/transaksi/{id}/bukti', [TransaksiController::class, 'bukti'])
+            ->whereNumber('id')
+            ->name('transaksi.bukti');
+
+        Route::prefix('admin')->where(['id' => '[0-9]+'])->middleware('peran:pengurus')->group(function () {
+            Route::prefix('keuangan')->group(function () {
+                Route::middleware('izin:keuangan.lihat,transaksi.catat,transaksi.ubah,keuangan.atur')->group(function () {
+                    Route::get('transaksi', [TransaksiController::class, 'index']);
+                    Route::get('transaksi/{id}', [TransaksiController::class, 'show'])->whereNumber('id');
+                    Route::get('ringkasan', [TransaksiController::class, 'ringkasan']);
+                    Route::get('kategori', [KategoriTransaksiController::class, 'index']);
+                });
+
+                Route::post('transaksi', [TransaksiController::class, 'store'])
+                    ->middleware('izin:transaksi.catat');
+                Route::put('transaksi/{id}', [TransaksiController::class, 'update'])
+                    ->whereNumber('id')
+                    ->middleware('izin:transaksi.ubah');
+                Route::delete('transaksi/{id}', [TransaksiController::class, 'destroy'])
+                    ->whereNumber('id')
+                    ->middleware('izin:transaksi.ubah');
+
+                Route::middleware('izin:keuangan.atur')->group(function () {
+                    Route::post('kategori', [KategoriTransaksiController::class, 'store']);
+                    Route::put('kategori/{id}', [KategoriTransaksiController::class, 'update'])->whereNumber('id');
+                    Route::delete('kategori/{id}', [KategoriTransaksiController::class, 'destroy'])->whereNumber('id');
+                });
+            });
+        });
 
         Route::prefix('warga')->middleware('peran:warga')->group(function () {
             Route::get('agenda', [WargaAgendaController::class, 'index']);

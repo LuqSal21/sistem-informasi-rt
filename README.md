@@ -67,6 +67,18 @@ Cocokkan draf ini dengan mitra. Izin efektif pengurus berasal dari `config/rt.ph
 
 Endpoint akun admin memerlukan `pengguna.kelola`, termasuk untuk mengelola peran dan izin tambahan. Endpoint `GET /api/v1/admin/audit` memerlukan `audit.lihat`. Keduanya dibatasi ke pengurus. Route modul didaftarkan ketika handler tersedia.
 
+## Transaksi kas
+
+Endpoint kas admin memerlukan token pengurus. Pencatatan memakai `transaksi.catat`, koreksi/penghapusan memakai `transaksi.ubah`, sedangkan kategori memerlukan `keuangan.atur`. Daftar dan ringkasan tersedia bagi pengurus yang memiliki salah satu izin keuangan terkait.
+
+- `GET /api/v1/admin/keuangan/kategori` dan `POST /api/v1/admin/keuangan/kategori` untuk melihat atau membuat kategori; kategori dapat diubah/nonaktifkan lewat `PUT`/`DELETE /api/v1/admin/keuangan/kategori/{id}`.
+- `POST /api/v1/admin/keuangan/transaksi` mencatat transaksi; `GET /api/v1/admin/keuangan/transaksi` menampilkan daftar dan `GET /api/v1/admin/keuangan/ringkasan` menampilkan total.
+- `PUT /api/v1/admin/keuangan/transaksi/{id}` mengoreksi transaksi; `DELETE` pada endpoint yang sama menghapus secara lunak sehingga riwayat audit tetap ada.
+- Isian transaksi: `jenis` (`income`/`expense`), `tanggal`, `kategori_id`, `nominal` positif, `deskripsi`, dan `bukti` opsional (JPG, PNG, atau PDF; maksimal 4 MB). Koreksi dapat mengirim `hapus_bukti: true`.
+- Bukti disimpan di disk privat. Akses melalui `GET /api/v1/admin/keuangan/transaksi/{id}/bukti` dibatasi ke pengurus dengan `keuangan.lihat`; warga hanya dapat mengaksesnya bila `RT_BUKTI_TERLIHAT_WARGA=true`.
+
+Transaksi yang dibuat oleh alur pembayaran iuran tidak boleh dikoreksi atau dihapus lewat endpoint transaksi; perubahan pembayaran tetap melalui modul iuran.
+
 ## Pengujian
 
 Tes otomatis menggunakan SQLite sementara dan tidak mengubah database MySQL lokal:
@@ -78,6 +90,8 @@ php artisan test
 Tes skema memeriksa tabel inti serta relasi user ke properti. Untuk verifikasi setup MySQL, gunakan database kosong dan pastikan `php artisan migrate` selesai serta semua migrasi berstatus `Ran`.
 
 Jalankan `php artisan test --filter=AuthAccessTest` untuk menguji akses dengan akun uji warga, bendahara, dan ketua RT. Tes memeriksa `401` pada route privat tanpa token atau setelah token dicabut, `403` pada akses tanpa izin, `429` pada percobaan login ketujuh, serta pencatatan audit akun tanpa kata sandi.
+
+Jalankan `php artisan test --filter=TransactionManagementTest` untuk menguji pencatatan tanpa bukti, validasi transaksi, izin koreksi, pembaruan ringkasan/audit, relasi pembayaran iuran, dan akses bukti privat.
 
 ## Berkas lokal dan arsip
 
