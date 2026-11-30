@@ -43,3 +43,15 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait — Migrasi `news` dan `announcements`, model `News` dan `Announcement`, trait `GeneratesSlug`, controller admin dan publik, `routes/api.php`, dan `EditorialPublicationTest`.
 - Bantuan AI dan pemakaian — Mengadaptasi kode Web-RT pada branch `feat/4-publikasi-berita-pengumuman`. Menyambungkan izin per modul, menjaga slug ketika judul diedit, dan menyimpan sampul secara privat dengan pratinjau sementara untuk admin.
 - Verifikasi — PHPUnit lulus dengan 13 tes dan 157 assertion di SQLite, termasuk izin admin, alur draft hingga publikasi, batas waktu pengumuman, dan akses sampul. Pint lulus dan daftar route memuat 29 endpoint API.
+
+### 2026-11-30 · Luqman · #5 · Codex
+- Inti permintaan — Memetakan referensi Web-RT dan skenario pengujian API agenda pengurus dan warga.
+- Kode terkait — Migrasi `create_agenda_table`, model `Agenda`, controller agenda `Admin` dan `Warga`, `routes/api.php`, serta `config/rt.php`.
+- Bantuan AI dan pemakaian — Meninjau skema, validasi waktu, filter dan urutan daftar, serta pemetaan route dan izin untuk persiapan implementasi.
+- Verifikasi — Izin `agenda.kelola` tersedia dan route agenda belum terdaftar pada checkout awal. Pengujian fitur belum dijalankan.
+
+### 2026-11-30 · Luqman · #5 · Codex
+- Inti permintaan — Mengimplementasikan CRUD agenda pengurus serta daftar dan detail agenda warga.
+- Kode terkait — Migrasi `create_agenda_table`, model `Agenda`, controller agenda `Admin` dan `Warga`, `routes/api.php`, dan `AgendaTest`.
+- Bantuan AI dan pemakaian — Mengadaptasi referensi Web-RT pada branch `feat/5-api-agenda-rt`, menyambungkan izin pengurus dan akses warga, serta menormalkan waktu masukan ke zona aplikasi sebelum disimpan.
+- Verifikasi — PHPUnit lulus dengan 15 tes dan 201 assertion di SQLite. Tes agenda mencakup waktu lintas zona, urutan dan filter daftar, validasi, izin, serta perubahan dan penghapusan yang terlihat oleh warga. Pint lulus untuk file PHP terkait dan daftar route menampilkan 7 endpoint agenda.
