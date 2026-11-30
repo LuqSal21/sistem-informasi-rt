@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\AgendaController as AdminAgendaController;
 use App\Http\Controllers\Api\V1\Admin\AuditController;
 use App\Http\Controllers\Api\V1\Admin\BeritaController as AdminBeritaController;
 use App\Http\Controllers\Api\V1\Admin\KategoriTransaksiController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\Api\V1\Admin\TransaksiController;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\Publik\BeritaController as PublikBeritaController;
 use App\Http\Controllers\Api\V1\Publik\PengumumanController as PublikPengumumanController;
+use App\Http\Controllers\Api\V1\Warga\AgendaController as WargaAgendaController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -57,6 +59,17 @@ Route::prefix('v1')->group(function () {
                     Route::delete('kategori/{id}', [KategoriTransaksiController::class, 'destroy'])->whereNumber('id');
                 });
             });
+        });
+
+        Route::prefix('warga')->middleware('peran:warga')->group(function () {
+            Route::get('agenda', [WargaAgendaController::class, 'index']);
+            Route::get('agenda/{id}', [WargaAgendaController::class, 'show'])->whereNumber('id');
+        });
+
+        Route::prefix('admin')->where(['id' => '[0-9]+'])->middleware('peran:pengurus')->group(function () {
+            Route::apiResource('agenda', AdminAgendaController::class)
+                ->parameters(['agenda' => 'id'])
+                ->middleware('izin:agenda.kelola');
 
             Route::middleware('izin:berita.kelola')->group(function () {
                 Route::patch('berita/{id}/publikasi', [AdminBeritaController::class, 'publikasi']);
