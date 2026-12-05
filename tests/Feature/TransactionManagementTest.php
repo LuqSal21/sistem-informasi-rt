@@ -23,6 +23,10 @@ class TransactionManagementTest extends TestCase
         $user = $this->masukSebagai('bendahara');
         $incomeCategory = $this->buatKategori('Pemasukan', 'income');
         $expenseCategory = $this->buatKategori('Operasional', 'expense');
+        $this->putJson('/api/v1/admin/keuangan/saldo-awal', [
+            'jumlah' => 0,
+            'tanggal' => today()->toDateString(),
+        ])->assertOk();
 
         $incomeId = $this->postJson('/api/v1/admin/keuangan/transaksi', $this->payload($incomeCategory, [
             'nominal' => 5000,

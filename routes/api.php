@@ -6,11 +6,14 @@ use App\Http\Controllers\Api\V1\Admin\BeritaController as AdminBeritaController;
 use App\Http\Controllers\Api\V1\Admin\KategoriTransaksiController;
 use App\Http\Controllers\Api\V1\Admin\PenggunaController;
 use App\Http\Controllers\Api\V1\Admin\PengumumanController as AdminPengumumanController;
+use App\Http\Controllers\Api\V1\Admin\SaldoAwalController;
 use App\Http\Controllers\Api\V1\Admin\TransaksiController;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\Publik\BeritaController as PublikBeritaController;
+use App\Http\Controllers\Api\V1\Publik\KeuanganController as PublikKeuanganController;
 use App\Http\Controllers\Api\V1\Publik\PengumumanController as PublikPengumumanController;
 use App\Http\Controllers\Api\V1\Warga\AgendaController as WargaAgendaController;
+use App\Http\Controllers\Api\V1\Warga\KeuanganController as WargaKeuanganController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -24,6 +27,7 @@ Route::prefix('v1')->group(function () {
         Route::get('pengumuman', [PublikPengumumanController::class, 'index'])->name('pengumuman.index');
         Route::get('pengumuman/{slug}', [PublikPengumumanController::class, 'show'])->name('pengumuman.show');
         Route::get('pengumuman/{slug}/sampul', [PublikPengumumanController::class, 'sampul'])->name('pengumuman.sampul');
+        Route::get('keuangan/ringkasan', [PublikKeuanganController::class, 'ringkasan'])->name('keuangan.ringkasan');
     });
 
     Route::middleware(['auth:sanctum', 'akun.aktif'])->group(function () {
@@ -42,6 +46,7 @@ Route::prefix('v1')->group(function () {
                     Route::get('transaksi/{id}', [TransaksiController::class, 'show'])->whereNumber('id');
                     Route::get('ringkasan', [TransaksiController::class, 'ringkasan']);
                     Route::get('kategori', [KategoriTransaksiController::class, 'index']);
+                    Route::get('saldo-awal', [SaldoAwalController::class, 'show']);
                 });
 
                 Route::post('transaksi', [TransaksiController::class, 'store'])
@@ -54,6 +59,7 @@ Route::prefix('v1')->group(function () {
                     ->middleware('izin:transaksi.ubah');
 
                 Route::middleware('izin:keuangan.atur')->group(function () {
+                    Route::put('saldo-awal', [SaldoAwalController::class, 'update']);
                     Route::post('kategori', [KategoriTransaksiController::class, 'store']);
                     Route::put('kategori/{id}', [KategoriTransaksiController::class, 'update'])->whereNumber('id');
                     Route::delete('kategori/{id}', [KategoriTransaksiController::class, 'destroy'])->whereNumber('id');
@@ -64,6 +70,8 @@ Route::prefix('v1')->group(function () {
         Route::prefix('warga')->middleware('peran:warga')->group(function () {
             Route::get('agenda', [WargaAgendaController::class, 'index']);
             Route::get('agenda/{id}', [WargaAgendaController::class, 'show'])->whereNumber('id');
+            Route::get('keuangan/transaksi', [WargaKeuanganController::class, 'index']);
+            Route::get('keuangan/kategori', [WargaKeuanganController::class, 'kategori']);
         });
 
         Route::prefix('admin')->where(['id' => '[0-9]+'])->middleware('peran:pengurus')->group(function () {
