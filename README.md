@@ -82,6 +82,10 @@ Endpoint kas admin memerlukan token pengurus. Pencatatan memakai `transaksi.cata
 
 Transaksi yang dibuat oleh alur pembayaran iuran tidak boleh dikoreksi atau dihapus lewat endpoint transaksi; perubahan pembayaran tetap melalui modul iuran.
 
+## Dasar iuran
+
+Aturan penagihan iuran belum dikonfirmasi bendahara dan endpoint iuran belum tersedia di repo tujuan. Jangan gunakan struktur data yang ada untuk menagih warga sebelum keputusan unit penagihan, periode, pembayaran, verifikasi, dan rekonsiliasi disepakati. Lihat [catatan validasi Issue #10](docs/validasi-dasar-iuran-issue-10.md); semua topik yang belum dikonfirmasi ditandai Ditunda.
+
 ## Pengujian
 
 Tes otomatis menggunakan SQLite sementara dan tidak mengubah database MySQL lokal:
