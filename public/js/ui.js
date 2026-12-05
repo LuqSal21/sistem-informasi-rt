@@ -1,0 +1,367 @@
+/* =========================================================================
+   Utilitas tampilan: format, ikon, modal, toast, formulir, validasi.
+   Semua teks dari API melewati esc() untuk mencegah XSS.
+   ========================================================================= */
+"use strict";
+
+/* Registri global; diisi oleh berkas pages-*.js dan dipakai router di app.js. */
+const Pages = {};   // nama halaman → { title, load(ctx), view(data, ctx), after(root, data, ctx) }
+const Actions = {}; // data-action → fn(el, event)
+const Forms = {};   // data-form → fn(form, event)
+
+/* ------------------------------ FORMAT -------------------------------- */
+const esc = (v) =>
+  String(v === null || v === undefined ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const rupiah = (n) => "Rp" + new Intl.NumberFormat("id-ID").format(n || 0);
+const pad2 = (n) => String(n).padStart(2, "0");
+
+function parseDate(v) {
+  if (!v) return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(v);
+}
+const fmtTgl = (v) => {
+  const d = parseDate(v);
+  return d ? d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "—";
+};
+const fmtTglPanjang = (v) => {
+  const d = parseDate(v);
+  return d ? d.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "—";
+};
+const fmtJam = (v) => {
+  const d = parseDate(v);
+  return d ? pad2(d.getHours()) + "." + pad2(d.getMinutes()) : "";
+};
+const fmtWaktu = (v) => (v ? fmtTgl(v) + ", " + fmtJam(v) : "—");
+const isoDate = (d) => d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+const toLocalInput = (v) => {
+  const d = parseDate(v);
+  return d ? isoDate(d) + "T" + pad2(d.getHours()) + ":" + pad2(d.getMinutes()) : "";
+};
+const compact = (n) => (n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + " jt" : n >= 1e3 ? Math.round(n / 1e3) + " rb" : String(n));
+const paragraphs = (text) =>
+  esc(text).split(/\n{2,}/).map((p) => "<p>" + p.replace(/\n/g, "<br>") + "</p>").join("");
+const debounce = (fn, ms = 350) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+
+/* -------------------------------- IKON -------------------------------- */
+const ICONS = {
+  home: '<path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10M9 20v-6h6v6"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  family: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M15 15.3a4.5 4.5 0 0 1 6 4.2v.5"/>',
+  megaphone: '<path d="m3 11 15-5v12L3 14z"/><path d="M11.6 16.9 13 21H7l-1.8-6"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
+  wallet: '<path d="M20 7V5a2 2 0 0 0-2-2H5a3 3 0 0 0 0 6h16v11H5a3 3 0 0 1-3-3V6"/><path d="M16 14h2"/>',
+  chart: '<path d="M3 3v18h18"/><path d="m7 16 4-5 4 3 5-7"/>',
+  message: '<path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/><path d="M8 9h8M8 13h5"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  logout: '<path d="M10 17l5-5-5-5M15 12H3"/><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/>',
+  bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+  arrow: '<path d="m9 18 6-6-6-6"/>',
+  arrowDown: '<path d="m6 9 6 6 6-6"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  download: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',
+  check: '<path d="m5 12 4 4L19 6"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  location: '<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/>',
+  eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff: '<path d="M3 3l18 18"/><path d="M10.6 5.1A9.9 9.9 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.6 6.6A17 17 0 0 0 2 12s4 7 10 7a9.7 9.7 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+  receipt: '<path d="M6 3h12v19l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+  shield: '<path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10z"/><path d="m9 12 2 2 4-5"/>',
+  edit: '<path d="M12 20h9"/><path d="m16.5 3.5 4 4L9 19l-5 1 1-5z"/>',
+  trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 11v6M14 11v6"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
+};
+function icon(name, size = 20) {
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || "") + "</svg>";
+}
+
+/* ---------------------------- EMPTY / STATE --------------------------- */
+const emptyLarge = (ic, title, text) =>
+  '<div class="empty-large"><span>' + icon(ic, 26) + "</span><h3>" + esc(title) + "</h3><p>" + esc(text) + "</p></div>";
+const emptyInline = (ic, title, text) =>
+  '<div class="empty-state">' + icon(ic, 28) + "<h4>" + esc(title) + "</h4><p>" + esc(text) + "</p></div>";
+const loadingBlock = (label = "Memuat data…") =>
+  '<div class="loading-block" role="status" aria-live="polite"><i class="spinner"></i><span>' + esc(label) + "</span></div>";
+const errorBlock = (message, retryAction = "reload-view") =>
+  '<div class="error-block" role="alert">' + icon("shield", 26) + "<h4>Data tidak dapat dimuat</h4><p>" + esc(message) +
+  '</p><button class="btn btn-navy" data-action="' + retryAction + '">Coba lagi</button></div>';
+
+function brand(compact = false, light = false, logoUrl = null) {
+  const mark = logoUrl ? '<div class="brand-mark brand-logo"><img src="' + esc(logoUrl) + '" alt="Logo RT" /></div>' : '<div class="brand-mark"><span>07</span></div>';
+  return '<div class="brand' + (light ? " brand-light" : "") + '">' + mark +
+    (!compact ? "<div><strong>" + RT.name + "</strong><small>" + RT.perumahan + "</small></div>" : "") + "</div>";
+}
+
+/* ------------------------------- BADGES ------------------------------- */
+const badge = (text, kind = "neutral") => '<span class="badge ' + kind + '"><i></i>' + esc(text) + "</span>";
+const STATUS = {
+  due: { paid: ["Lunas", "success"], partial: ["Dibayar sebagian", "pending"], overdue: ["Menunggak", "danger"], unpaid: ["Belum dibayar", "neutral"] },
+  payment: { pending: ["Menunggu verifikasi", "pending"], verified: ["Terverifikasi", "success"], rejected: ["Ditolak", "danger"] },
+  complaint: { submitted: ["Diajukan", "neutral"], in_review: ["Sedang diproses", "info"], resolved: ["Selesai", "success"], rejected: ["Ditolak", "danger"] },
+  post: { published: ["Tayang", "success"], draft: ["Draft", "neutral"] },
+};
+const statusBadge = (group, key) => { const s = (STATUS[group] || {})[key] || [key, "neutral"]; return badge(s[0], s[1]); };
+
+/* ------------------------------ TOAST --------------------------------- */
+let toastTimer = null;
+function toast(title, text, type = "success") {
+  let root = document.getElementById("toast-root");
+  if (!root) { root = document.createElement("div"); root.id = "toast-root"; document.body.appendChild(root); }
+  root.innerHTML =
+    '<div class="toast toast-' + type + '" role="status"><span>' + icon(type === "error" ? "close" : "check", 16) + "</span>" +
+    "<div><strong>" + esc(title) + "</strong>" + (text ? "<p>" + esc(text) + "</p>" : "") + "</div>" +
+    '<button data-action="toast-close" aria-label="Tutup">' + icon("close", 16) + "</button></div>";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { root.innerHTML = ""; }, type === "error" ? 6000 : 3500);
+}
+const toastError = (e, title = "Gagal") => toast(title, e && e.message ? e.message : String(e), "error");
+
+/* ------------------------------- MODAL -------------------------------- */
+const Modal = {
+  resolver: null,
+  open(html, cls = "facility-modal") {
+    let root = document.getElementById("modal-root");
+    if (!root) { root = document.createElement("div"); root.id = "modal-root"; document.body.appendChild(root); }
+    root.innerHTML = '<div class="modal-backdrop" data-modal-backdrop><div class="' + cls + ' rt-modal" role="dialog" aria-modal="true">' + html + "</div></div>";
+    document.body.classList.add("modal-open");
+    const first = root.querySelector("input:not([type=hidden]):not([type=checkbox]), select, textarea");
+    if (first) setTimeout(() => first.focus(), 30);
+  },
+  close() {
+    const root = document.getElementById("modal-root");
+    if (root) root.innerHTML = "";
+    document.body.classList.remove("modal-open");
+    if (this.resolver) { this.resolver(false); this.resolver = null; }
+  },
+  isOpen() { const r = document.getElementById("modal-root"); return !!(r && r.firstChild); },
+  head(kicker, title) {
+    return '<div class="detail-head"><div><span>' + esc(kicker) + "</span><h2>" + esc(title) + "</h2></div>" +
+      '<button class="icon-btn" data-action="modal-close" aria-label="Tutup">' + icon("close") + "</button></div>";
+  },
+};
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && Modal.isOpen()) Modal.close(); });
+
+function confirmBox({ title, text, confirmLabel = "Ya, lanjutkan", danger = false }) {
+  return new Promise((resolve) => {
+    Modal.open(
+      Modal.head("KONFIRMASI", title) +
+      '<div class="facility-form"><p class="confirm-text">' + esc(text) + "</p></div>" +
+      '<div class="modal-actions"><button class="btn btn-white" data-action="modal-close">Batal</button>' +
+      '<button class="btn ' + (danger ? "btn-danger" : "btn-coral") + '" data-action="confirm-yes">' + esc(confirmLabel) + "</button></div>",
+      "complaint-modal"
+    );
+    Modal.resolver = resolve;
+  });
+}
+
+function fieldHTML(f, value) {
+  const id = "f_" + f.name.replace(/\W/g, "_");
+  const v = value !== undefined ? value : f.value;
+  const dis = f.disabled ? " disabled" : "";
+  const req = f.required ? ' <em class="req" title="wajib diisi">*</em>' : "";
+  const help = f.help ? '<small class="fld-help">' + esc(f.help) + "</small>" : "";
+  const err = '<small class="fld-error" role="alert"></small>';
+  const attrs = (f.max ? ' maxlength="' + f.max + '"' : "") + (f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : "") + (f.change ? ' data-change="' + f.change + '"' : "");
+
+  if (f.type === "checkbox") {
+    return '<div class="fld fld-check" data-field="' + f.name + '"><label class="field-check"><input type="checkbox" name="' + f.name + '"' + (v ? " checked" : "") + dis + (f.change ? ' data-change="' + f.change + '"' : "") + " /> " + esc(f.label) + "</label>" + help + err + "</div>";
+  }
+  if (f.type === "checkgroup") {
+    const sel = Array.isArray(v) ? v : [];
+    return '<div class="fld" data-field="' + f.name + '"><span class="fld-label">' + esc(f.label) + req + "</span>" +
+      '<div class="check-grid">' + (f.options || []).map((o) =>
+        '<label class="field-check"><input type="checkbox" name="' + f.name + '" value="' + esc(o.value) + '"' + (sel.includes(o.value) ? " checked" : "") + dis + " /> " + esc(o.label) + "</label>").join("") +
+      "</div>" + help + err + "</div>";
+  }
+
+  let control;
+  if (f.type === "textarea") {
+    control = '<textarea id="' + id + '" name="' + f.name + '" rows="' + (f.rows || 4) + '"' + attrs + dis + ">" + esc(v) + "</textarea>";
+  } else if (f.type === "select") {
+    control = '<select id="' + id + '" name="' + f.name + '"' + dis + (f.change ? ' data-change="' + f.change + '"' : "") + ">" +
+      (f.blank !== false ? '<option value="">' + esc(f.blank || "Pilih…") + "</option>" : "") +
+      (f.options || []).map((o) => '<option value="' + esc(o.value) + '"' + (String(o.value) === String(v ?? "") ? " selected" : "") + ">" + esc(o.label) + "</option>").join("") +
+      "</select>";
+  } else if (f.type === "file") {
+    control = '<input id="' + id + '" type="file" name="' + f.name + '" accept="' + (f.accept || "") + '"' + dis + " />";
+  } else if (f.type === "password") {
+    control = '<input id="' + id + '" type="password" name="' + f.name + '" autocomplete="new-password"' + attrs + dis + " />";
+  } else {
+    const type = f.type || "text";
+    const extra = (f.min !== undefined ? ' min="' + f.min + '"' : "") + (f.maxValue ? ' max="' + f.maxValue + '"' : "") + (f.step ? ' step="' + f.step + '"' : "");
+    control = '<input id="' + id + '" type="' + type + '" name="' + f.name + '" value="' + esc(v) + '"' + (type === "number" ? ' inputmode="numeric"' : "") + extra + attrs + dis + " />";
+  }
+  return '<div class="fld" data-field="' + f.name + '"><label class="field-label" for="' + id + '">' + esc(f.label) + req + "</label>" + control + help + err + "</div>";
+}
+
+function formHTML(fields, values = {}) {
+  return fields.filter((f) => !f.hidden).map((f) => fieldHTML(f, values[f.name])).join("");
+}
+
+function readForm(form, fields) {
+  const out = {};
+  fields.filter((f) => !f.hidden).forEach((f) => {
+    const els = form.querySelectorAll('[name="' + f.name + '"]');
+    if (!els.length) return;
+    if (f.type === "checkbox") out[f.name] = els[0].checked;
+    else if (f.type === "checkgroup") out[f.name] = [...els].filter((e) => e.checked).map((e) => e.value);
+    else if (f.type === "file") out[f.name] = els[0].files[0] || null;
+    else {
+      const raw = els[0].value;
+      out[f.name] = f.type === "textarea" ? raw.trim() : raw.trim();
+    }
+  });
+  return out;
+}
+
+function validateFields(fields, values) {
+  const errors = {};
+  fields.filter((f) => !f.hidden && !f.disabled).forEach((f) => {
+    const v = values[f.name];
+    const empty = v === "" || v === null || v === undefined || (Array.isArray(v) && !v.length);
+    if (f.required && f.type !== "checkbox" && empty) { errors[f.name] = f.label + " wajib diisi."; return; }
+    if (empty && f.always && f.validate) { const m0 = f.validate(values); if (m0) errors[f.name] = m0; return; }
+    if (empty) return;
+    if (f.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) errors[f.name] = "Format email tidak valid.";
+    else if (f.type === "number") {
+      const n = Number(v);
+      if (!Number.isFinite(n)) errors[f.name] = f.label + " harus berupa angka.";
+      else if (f.integer !== false && !Number.isInteger(n)) errors[f.name] = f.label + " harus berupa bilangan bulat.";
+      else if (f.min !== undefined && n < f.min) errors[f.name] = f.label + " minimal " + f.min + ".";
+      else if (f.maxValue !== undefined && n > f.maxValue) errors[f.name] = f.label + " maksimal " + f.maxValue + ".";
+    } else if (typeof v === "string") {
+      if (f.max && v.length > f.max) errors[f.name] = f.label + " maksimal " + f.max + " karakter.";
+      else if (f.minLength && v.length < f.minLength) errors[f.name] = f.label + " minimal " + f.minLength + " karakter.";
+      else if (f.pattern && !new RegExp(f.pattern).test(v)) errors[f.name] = f.patternMsg || f.label + " tidak valid.";
+    } else if (v instanceof File) {
+      if (f.maxSizeKb && v.size > f.maxSizeKb * 1024) errors[f.name] = "Ukuran berkas maksimal " + f.maxSizeKb / 1024 + " MB.";
+      else if (f.accept && f.mime && !f.mime.includes(v.type)) errors[f.name] = "Tipe berkas tidak didukung.";
+    }
+    if (!errors[f.name] && f.validate) { const m = f.validate(values); if (m) errors[f.name] = m; }
+  });
+  return errors;
+}
+
+function showErrors(form, errors, fields) {
+  form.querySelectorAll(".fld.has-error").forEach((el) => el.classList.remove("has-error"));
+  form.querySelectorAll(".fld-error").forEach((el) => { el.textContent = ""; });
+  const banner = form.querySelector(".form-error");
+  if (banner) { banner.textContent = ""; banner.hidden = true; }
+
+  const general = [];
+  let firstEl = null;
+  Object.entries(errors || {}).forEach(([key, val]) => {
+    const msg = Array.isArray(val) ? val[0] : val;
+    const root = key.split(".")[0];
+    const last = key.split(".").pop();
+    const wrap = form.querySelector('[data-field="' + key + '"]') || form.querySelector('[data-field="' + root + '"]') || form.querySelector('[data-field="' + last + '"]');
+    if (wrap) {
+      wrap.classList.add("has-error");
+      const slot = wrap.querySelector(".fld-error");
+      if (slot) slot.textContent = (slot.textContent ? slot.textContent + " " : "") + msg;
+      if (!firstEl) firstEl = wrap;
+    } else general.push(msg);
+  });
+  if (general.length && banner) { banner.textContent = general.join(" "); banner.hidden = false; firstEl = firstEl || banner; }
+  if (firstEl) {
+    firstEl.scrollIntoView({ block: "center", behavior: "smooth" });
+    const input = firstEl.querySelector("input, select, textarea");
+    if (input) input.focus({ preventScroll: true });
+  }
+}
+
+async function submitForm(form, fields, send) {
+  const btn = form.querySelector('[type="submit"]');
+  const values = readForm(form, fields);
+  const errors = validateFields(fields, values);
+  if (Object.keys(errors).length) { showErrors(form, errors, fields); return false; }
+  showErrors(form, {}, fields);
+  if (btn) { btn.disabled = true; btn.dataset.label = btn.textContent; btn.textContent = "Menyimpan…"; }
+  try {
+    await send(values);
+    return true;
+  } catch (e) {
+    if (e.status === 422) showErrors(form, Object.keys(e.errors).length ? e.errors : { _: e.message }, fields);
+    else toastError(e);
+    return false;
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = btn.dataset.label; }
+  }
+}
+
+function buildBody(fields, values, extra = {}) {
+  const hasFile = fields.some((f) => f.type === "file" && values[f.name]);
+  const clean = { ...extra };
+  fields.filter((f) => !f.hidden && !f.disabled && !f.noSend).forEach((f) => {
+    const v = values[f.name];
+    if (f.type === "file") return;
+    const idSelect = f.type === "select" && /_id$/.test(f.name) && v !== "" && v !== null;
+    clean[f.name] = v === "" ? null : (f.type === "number" && v !== null) || idSelect ? Number(v) : v;
+  });
+  if (!hasFile) return { body: clean, multipart: false };
+  const fd = new FormData();
+  Object.entries(clean).forEach(([k, v]) => {
+    if (Array.isArray(v)) v.forEach((x) => fd.append(k + "[]", x));
+    else if (typeof v === "boolean") fd.append(k, v ? "1" : "0");
+    else fd.append(k, v === null || v === undefined ? "" : v);
+  });
+  fields.filter((f) => f.type === "file" && values[f.name]).forEach((f) => fd.append(f.name, values[f.name]));
+  return { body: fd, multipart: true };
+}
+
+function normMeta(m) {
+  if (!m) return null;
+  return {
+    page: m.halaman || m.current_page || 1,
+    perPage: m.per_halaman || m.per_page || 15,
+    total: m.total || 0,
+    last: m.halaman_terakhir || m.last_page || 1,
+  };
+}
+function pagination(metaRaw, action = "page") {
+  const m = normMeta(metaRaw);
+  if (!m || m.last <= 1) return m && m.total ? '<div class="pagination"><span>' + m.total + " data</span></div>" : "";
+  const from = (m.page - 1) * m.perPage + 1;
+  const to = Math.min(m.page * m.perPage, m.total);
+  let btns = '<button data-action="' + action + '" data-page="' + (m.page - 1) + '"' + (m.page <= 1 ? " disabled" : "") + ' aria-label="Sebelumnya">&lsaquo;</button>';
+  const start = Math.max(1, Math.min(m.page - 2, m.last - 4));
+  for (let p = start; p <= Math.min(m.last, start + 4); p++) {
+    btns += '<button class="' + (p === m.page ? "active" : "") + '" data-action="' + action + '" data-page="' + p + '">' + p + "</button>";
+  }
+  btns += '<button data-action="' + action + '" data-page="' + (m.page + 1) + '"' + (m.page >= m.last ? " disabled" : "") + ' aria-label="Berikutnya">&rsaquo;</button>';
+  return '<div class="pagination"><span>Menampilkan ' + from + "–" + to + " dari " + m.total + "</span><div>" + btns + "</div></div>";
+}
+
+function table(columns, rows, emptyHtml) {
+  if (!rows.length) return emptyHtml || "";
+  return '<div class="table-scroll"><table class="data-table"><thead><tr>' +
+    columns.map((c) => "<th" + (c.cls ? ' class="' + c.cls + '"' : "") + ">" + (c.h || "") + "</th>").join("") +
+    "</tr></thead><tbody>" +
+    rows.map((r) => "<tr>" + columns.map((c) => "<td" + (c.cls ? ' class="' + c.cls + '"' : "") + ">" + c.cell(r) + "</td>").join("") + "</tr>").join("") +
+    "</tbody></table></div>";
+}
+
+const iconBtn = (action, ic, label, data = "", danger = false) =>
+  '<button class="row-btn' + (danger ? " danger" : "") + '" data-action="' + action + '" ' + data + ' title="' + esc(label) + '" aria-label="' + esc(label) + '">' + icon(ic, 15) + "</button>";
+
+function contentHeader(kicker, title, text, actionHtml) {
+  return '<div class="content-header"><div><div class="page-kicker">' + kicker + "</div><h1>" + title + "</h1><p>" + text + "</p></div>" + (actionHtml || "") + "</div>";
+}
+const panelHead = (title, subtitle, right = "") =>
+  '<div class="panel-head"><div><h3>' + title + "</h3><p>" + subtitle + "</p></div>" + right + "</div>";
+const metricCard = (ic, label, value, note, i = 0) =>
+  '<article class="metric-card metric-' + i + '"><div class="metric-top"><span class="metric-icon">' + icon(ic) + "</span></div><p>" + label + "</p><strong>" + value + "</strong><small>" + note + "</small></article>";
+const tabsHTML = (tabs, active, action) =>
+  '<div class="news-tabs rt-tabs" role="tablist">' + tabs.map((t) =>
+    '<button role="tab" class="' + (t.key === active ? "active" : "") + '" data-action="' + action + '" data-tab="' + t.key + '">' + esc(t.label) + (t.count ? ' <span class="tab-count">' + t.count + "</span>" : "") + "</button>").join("") + "</div>";
