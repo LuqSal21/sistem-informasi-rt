@@ -71,11 +71,14 @@ Endpoint akun admin memerlukan `pengguna.kelola`, termasuk untuk mengelola peran
 
 Endpoint kas admin memerlukan token pengurus. Pencatatan memakai `transaksi.catat`, koreksi/penghapusan memakai `transaksi.ubah`, sedangkan kategori memerlukan `keuangan.atur`. Daftar dan ringkasan tersedia bagi pengurus yang memiliki salah satu izin keuangan terkait.
 
+- `GET /api/v1/publik/keuangan/ringkasan?dari=YYYY-MM-DD&sampai=YYYY-MM-DD` menyediakan agregat publik tanpa rincian transaksi. Total pemasukan/pengeluaran mengikuti rentang inklusif; `saldo` adalah saldo kumulatif sampai `sampai`, dihitung dari tanggal saldo awal yang disepakati. Jika saldo awal belum diatur, `saldo` bernilai `null` dengan catatan.
+- Warga terautentikasi dapat memakai `GET /api/v1/warga/keuangan/transaksi` (filter `dari`, `sampai`, `jenis`, `kategori_id`) dan `GET /api/v1/warga/keuangan/kategori` untuk rincian/filter transaksi.
+- Pengurus dengan `keuangan.lihat` dapat melihat `GET /api/v1/admin/keuangan/saldo-awal`; pengaturan `PUT` memerlukan `keuangan.atur` dan menerima `jumlah` serta `tanggal`.
 - `GET /api/v1/admin/keuangan/kategori` dan `POST /api/v1/admin/keuangan/kategori` untuk melihat atau membuat kategori; kategori dapat diubah/nonaktifkan lewat `PUT`/`DELETE /api/v1/admin/keuangan/kategori/{id}`.
 - `POST /api/v1/admin/keuangan/transaksi` mencatat transaksi; `GET /api/v1/admin/keuangan/transaksi` menampilkan daftar dan `GET /api/v1/admin/keuangan/ringkasan` menampilkan total.
 - `PUT /api/v1/admin/keuangan/transaksi/{id}` mengoreksi transaksi; `DELETE` pada endpoint yang sama menghapus secara lunak sehingga riwayat audit tetap ada.
 - Isian transaksi: `jenis` (`income`/`expense`), `tanggal`, `kategori_id`, `nominal` positif, `deskripsi`, dan `bukti` opsional (JPG, PNG, atau PDF; maksimal 4 MB). Koreksi dapat mengirim `hapus_bukti: true`.
-- Bukti disimpan di disk privat. Akses melalui `GET /api/v1/admin/keuangan/transaksi/{id}/bukti` dibatasi ke pengurus dengan `keuangan.lihat`; warga hanya dapat mengaksesnya bila `RT_BUKTI_TERLIHAT_WARGA=true`.
+- Bukti disimpan di disk privat. Akses melalui `GET /api/v1/admin/keuangan/transaksi/{id}/bukti` dibatasi ke pengurus dengan `keuangan.lihat`; warga ditolak secara default dan hanya dapat mengaksesnya bila `RT_BUKTI_TERLIHAT_WARGA=true`.
 
 Transaksi yang dibuat oleh alur pembayaran iuran tidak boleh dikoreksi atau dihapus lewat endpoint transaksi; perubahan pembayaran tetap melalui modul iuran.
 

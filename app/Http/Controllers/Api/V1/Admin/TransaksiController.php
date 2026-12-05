@@ -66,7 +66,7 @@ class TransaksiController extends Controller
         );
 
         return (new TransactionResource($transaction->load(['category', 'creator'])))
-            ->additional(['ringkasan' => $this->keuangan->ringkasan()])
+            ->additional(['ringkasan' => $this->keuangan->ringkasan(denganGrafik: false)])
             ->response()
             ->setStatusCode(201);
     }
@@ -82,7 +82,7 @@ class TransaksiController extends Controller
         );
 
         return (new TransactionResource($transaction->load(['category', 'creator'])))
-            ->additional(['ringkasan' => $this->keuangan->ringkasan()])
+            ->additional(['ringkasan' => $this->keuangan->ringkasan(denganGrafik: false)])
             ->response();
     }
 
@@ -92,7 +92,7 @@ class TransaksiController extends Controller
 
         return response()->json([
             'message' => 'Transaksi dihapus. Riwayatnya tetap tersimpan pada jejak audit.',
-            'ringkasan' => $this->keuangan->ringkasan(),
+            'ringkasan' => $this->keuangan->ringkasan(denganGrafik: false),
         ]);
     }
 

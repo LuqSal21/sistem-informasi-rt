@@ -60,3 +60,9 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait — Migrasi `create_agenda_table`, model `Agenda`, controller agenda `Admin` dan `Warga`, `routes/api.php`, dan `AgendaTest`.
 - Bantuan AI dan pemakaian — Mengadaptasi referensi Web-RT pada branch `feat/5-api-agenda-rt`, menyambungkan izin pengurus dan akses warga, serta menormalkan waktu masukan ke zona aplikasi sebelum disimpan.
 - Verifikasi — PHPUnit lulus dengan 15 tes dan 201 assertion di SQLite. Tes agenda mencakup waktu lintas zona, urutan dan filter daftar, validasi, izin, serta perubahan dan penghapusan yang terlihat oleh warga. Pint lulus untuk file PHP terkait dan daftar route menampilkan 7 endpoint agenda.
+
+### 2026-12-03 · Safia · #8 · Copilot SDK in VS Code
+- Inti permintaan — Menyediakan laporan kas publik dan rincian keuangan warga berdasarkan periode dengan saldo kumulatif dan bukti berizin.
+- Kode terkait — `KeuanganService`, model `Setting`, controller laporan publik/warga dan saldo awal, `TransaksiController`, `routes/api.php`, `KeuanganReportingTest`, `TransactionManagementTest`, dan dokumentasi `README.md`.
+- Bantuan AI dan pemakaian — Mengadaptasi alur laporan Web-RT ke repo tujuan; total periode dipisahkan dari saldo kumulatif sejak tanggal saldo awal, publik hanya menerima agregat, dan warga tidak mendapat akses bukti secara default.
+- Verifikasi — `php artisan test` (24 tes, 290 assertion) dan Pint untuk seluruh berkas PHP terkait lulus; route keuangan terdaftar.
