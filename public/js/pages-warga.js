@@ -1,13 +1,11 @@
-/* =========================================================================
-   Area warga (login sebagai warga): Beranda Warga, Detail Keuangan,
-   Agenda RT, Iuran Saya, Pengaduan Saya.
-   ========================================================================= */
+// Area warga (login sebagai warga): Beranda Warga, Detail Keuangan, Agenda RT, Iuran Saya, Pengaduan Saya.
+  
 "use strict";
 
 const hariIni = () => isoDate(new Date());
 const todayStamp = () => new Date();
 
-/* ------------------------- DETAIL TRANSAKSI (bersama) ----------------- */
+//Detail Transaksi
 function trxAmountCell(t) {
   return '<span class="' + (t.jenis === "income" ? "amount-in" : "amount-out") + '">' + (t.jenis === "income" ? "+" : "−") + rupiah(t.nominal) + "</span>";
 }
@@ -26,7 +24,7 @@ function trxDetailModal(t) {
 }
 const trxRows = {};
 
-/* ------------------------------ BERANDA ------------------------------- */
+//Beranda
 Pages["w-beranda"] = {
   title: "Beranda Warga",
   load: async () => ({ ...(await Api.get("/warga/beranda")) }),
@@ -59,7 +57,7 @@ Pages["w-beranda"] = {
   },
 };
 
-/* ---------------------------- DETAIL KEUANGAN ------------------------- */
+//Keuangan
 const finState = { dari: "", sampai: "", jenis: "", kategori_id: "", page: 1 };
 function finQuery() { return { ...finState, per_page: 10 }; }
 function finResultsHTML(res) {
@@ -116,7 +114,7 @@ Actions["fin-reset"] = () => { Object.assign(finState, { dari: "", sampai: "", j
 Actions["fin-page"] = (el) => { finState.page = +el.dataset.page; refreshFin(); };
 Actions["trx-detail"] = (el) => trxDetailModal(trxRows[el.dataset.id]);
 
-/* ------------------------------ AGENDA RT ----------------------------- */
+//Agenda
 const cal = { y: new Date().getFullYear(), m: new Date().getMonth(), day: null };
 const ymKey = () => cal.y + "-" + pad2(cal.m + 1);
 function agendaItemHTML(a) {
@@ -169,7 +167,7 @@ Actions["agenda-detail"] = (el) => {
     '<div class="modal-actions"><button class="btn btn-white" data-action="modal-close">Tutup</button></div>', "detail-modal");
 };
 
-/* ------------------------------ IURAN SAYA ---------------------------- */
+//Iuran (Nunggu Confirm)
 const METODE = [{ value: "tunai", label: "Tunai" }, { value: "transfer", label: "Transfer bank" }, { value: "qris", label: "QRIS" }, { value: "lainnya", label: "Lainnya" }];
 Pages["w-iuran"] = {
   title: "Iuran Saya",
@@ -234,7 +232,7 @@ Actions["iuran-riwayat"] = (el) => {
     '<div class="modal-actions"><button class="btn btn-white" data-action="modal-close">Tutup</button></div>', "facility-modal rt-wide");
 };
 
-/* ---------------------------- PENGADUAN SAYA -------------------------- */
+//Pengaduan
 const pgState = { status: "", q: "" };
 function pgRowsFiltered(list) {
   return list.filter((c) => (!pgState.status || c.status === pgState.status) && (!pgState.q || (c.subjek + " " + c.isi).toLowerCase().includes(pgState.q.toLowerCase())));

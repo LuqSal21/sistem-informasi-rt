@@ -1,11 +1,6 @@
-/* =========================================================================
-   Halaman publik (tanpa login): Beranda, Laporan Keuangan, Tentang Kami,
-   Pengumuman & Berita, Fasilitas & Layanan. Dapat dilihat semua peran.
-   Sesuai PRD §10 tidak ada data contoh: data kosong → empty state.
-   ========================================================================= */
+//Public Page 
 "use strict";
 
-/* ------------------------------ GRAFIK -------------------------------- */
 const PALETTE = ["#172554", "#ff6b61", "#d9a441", "#668e7a", "#a9b1c6", "#7c5cbf", "#3b82a0", "#c0617a"];
 const bulanPendek = (ym) => { const [y, m] = ym.split("-"); return MONTHS[+m - 1].slice(0, 3) + " " + y.slice(2); };
 
@@ -41,7 +36,7 @@ function donutHTML(items, label = "Total") {
   );
 }
 
-/* ----------------------------- HERO BANNER ---------------------------- */
+//Hero Banner ()
 function heroSlides(hero) {
   const slides = HERO_SLIDES.map((s) => ({ ...s }));
   if (hero) {
@@ -87,7 +82,7 @@ Actions["hero-next"] = () => setHeroSlide(App.heroSlide + 1);
 Actions["hero-action"] = () => App.go(App.heroSlidesList[App.heroSlide].target);
 Actions["hero-secondary"] = () => App.go(App.heroSlidesList[App.heroSlide].secondaryTarget);
 
-/* ----------------------------- KOMPONEN ------------------------------- */
+//comp
 function sectionHeading(eyebrow, title, text, action, to) {
   return '<div class="section-heading"><div><div class="eyebrow"><span></span>' + eyebrow + "</div><h2>" + title + "</h2><p>" + text + "</p></div>" +
     (action ? '<button class="text-link" data-action="go" data-to="' + to + '">' + action + " " + icon("arrow", 15) + "</button>" : "") + "</div>";
@@ -117,7 +112,6 @@ Actions["open-post"] = async (el) => {
   } catch (e) { Modal.close(); toastError(e, "Tidak dapat membuka"); }
 };
 
-/* ------------------------------- HOME --------------------------------- */
 Pages.home = {
   title: "Beranda",
   async load() {
@@ -184,7 +178,7 @@ Pages.home = {
   },
 };
 
-/* --------------------------- LAPORAN KEUANGAN ------------------------- */
+//Keuangan
 const lapFilter = { tahun: "", bulan: "" };
 function lapRange() {
   if (!lapFilter.tahun) return {};
@@ -247,7 +241,7 @@ Actions["lap-filter"] = () => {
   App.reload();
 };
 
-/* ------------------------------- TENTANG ------------------------------ */
+//profil
 let visionIndex = 0;
 function visionItems(p) {
   const items = [];
@@ -296,7 +290,7 @@ Pages.tentang = {
 Actions["vision-prev"] = () => { visionIndex = Math.max(0, visionIndex - 1 + (visionIndex === 0 ? visionItems(App.data).length : 0)); App.redraw(); };
 Actions["vision-next"] = () => { visionIndex = (visionIndex + 1) % Math.max(visionItems(App.data).length, 1); App.redraw(); };
 
-/* ---------------------- PENGUMUMAN & BERITA --------------------------- */
+//konten
 const postState = { tab: "semua", q: "", page: 1 };
 async function fetchPosts() {
   const base = { q: postState.q };
@@ -342,7 +336,7 @@ Actions["post-tab"] = (el) => {
 Actions["post-search"] = debounce((el) => { postState.q = el.value.trim(); postState.page = 1; refreshPosts(); });
 Actions["post-page"] = (el) => { postState.page = +el.dataset.page; refreshPosts(); };
 
-/* --------------------------- FASILITAS & LAYANAN ---------------------- */
+//fasum
 const FASILITAS_TIPE = { facility: "Fasilitas Lingkungan", service: "Layanan Lingkungan", procedure: "Prosedur Layanan Administrasi", event: "Kegiatan Hari Besar" };
 Pages.fasilitas = {
   title: "Fasilitas & Layanan",
