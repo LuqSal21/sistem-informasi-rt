@@ -66,9 +66,3 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait — `KeuanganService`, model `Setting`, controller laporan publik/warga dan saldo awal, `TransaksiController`, `routes/api.php`, `KeuanganReportingTest`, `TransactionManagementTest`, dan dokumentasi `README.md`.
 - Bantuan AI dan pemakaian — Mengadaptasi alur laporan Web-RT ke repo tujuan; total periode dipisahkan dari saldo kumulatif sejak tanggal saldo awal, publik hanya menerima agregat, dan warga tidak mendapat akses bukti secara default.
 - Verifikasi — `php artisan test` (24 tes, 290 assertion) dan Pint untuk seluruh berkas PHP terkait lulus; route keuangan terdaftar.
-
-### 2026-12-05 · Safia · #10 · Copilot SDK in VS Code
-- Inti permintaan — Mencatat status keputusan dasar penagihan iuran, dampak skema/API, dan batas aktivasi fitur tanpa menebak kewajiban warga.
-- Kode terkait — Catatan `docs/validasi-dasar-iuran-issue-10.md`, tautan di `README.md`, referensi `DueRule`, `Due`, `DuePayment`, `IuranService`, controller iuran dan migrasi relevan di `Web-RT`.
-- Bantuan AI dan pemakaian — Menulis catatan tanpa data individu dengan semua topik belum dikonfirmasi berstatus Ditunda; mendokumentasikan bahwa route API iuran belum tersedia. Tidak menyalin kode Web-RT atau mengaktifkan perilaku penagihan.
-- Verifikasi — `git diff --check` lulus dan pemeriksaan statis `routes/api.php` tidak menemukan route iuran. PHPUnit tidak dijalankan untuk perubahan dokumentasi; `php artisan route:list --path=iuran` terhalang PHP CLI 8.2.12, sedangkan proyek memerlukan PHP >=8.3.
