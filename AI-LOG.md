@@ -68,6 +68,10 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Verifikasi — `php artisan test` (24 tes, 290 assertion) dan Pint untuk seluruh berkas PHP terkait lulus; route keuangan terdaftar.
 
 ### 2026-12-05 · Safia · #10 · Copilot SDK in VS Code
+- Inti permintaan — Memperbarui dasar bisnis iuran berdasarkan hasil wawancara RT dan memisahkan keputusan yang tersedia dari hal yang masih perlu dikonfirmasi sebelum Issue #11/#12.
+- Kode terkait — Dokumentasi `docs/validasi-dasar-iuran-issue-10.md`; model dan migrasi `DueRule`, `Due`, `DuePayment`, `Property`, `User`, dan transaksi sebagai dampak teknis yang ditinjau.
+- Bantuan AI dan pemakaian — Mencatat tarif dan alur tunai/transfer dari wawancara, mempertahankan pertanyaan terbuka tanpa mengasumsikan kebijakan, serta memetakan dampak ke skema dan fitur yang belum tersedia. Tidak mengubah source code, issue #7/#8, atau tindakan Git.
+- Verifikasi — `git diff --check` lulus; perubahan dibatasi pada dokumentasi dan AI-LOG, tanpa perubahan source code.
 - Inti permintaan — Mencatat status keputusan dasar penagihan iuran, dampak skema/API, dan batas aktivasi fitur tanpa menebak kewajiban warga.
 - Kode terkait — Catatan `docs/validasi-dasar-iuran-issue-10.md`, tautan di `README.md`, referensi `DueRule`, `Due`, `DuePayment`, `IuranService`, controller iuran dan migrasi relevan di `Web-RT`.
 - Bantuan AI dan pemakaian — Menulis catatan tanpa data individu dengan semua topik belum dikonfirmasi berstatus Ditunda; mendokumentasikan bahwa route API iuran belum tersedia. Tidak menyalin kode Web-RT atau mengaktifkan perilaku penagihan.
