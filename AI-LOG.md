@@ -72,3 +72,18 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait — Dokumentasi `docs/validasi-dasar-iuran-issue-10.md`; model dan migrasi `DueRule`, `Due`, `DuePayment`, `Property`, `User`, dan transaksi sebagai dampak teknis yang ditinjau.
 - Bantuan AI dan pemakaian — Mencatat tarif dan alur tunai/transfer dari wawancara, mempertahankan pertanyaan terbuka tanpa mengasumsikan kebijakan, serta memetakan dampak ke skema dan fitur yang belum tersedia. Tidak mengubah source code, issue #7/#8, atau tindakan Git.
 - Verifikasi — `git diff --check` lulus; perubahan dibatasi pada dokumentasi dan AI-LOG, tanpa perubahan source code.
+- Inti permintaan — Mencatat status keputusan dasar penagihan iuran, dampak skema/API, dan batas aktivasi fitur tanpa menebak kewajiban warga.
+- Kode terkait — Catatan `docs/validasi-dasar-iuran-issue-10.md`, tautan di `README.md`, referensi `DueRule`, `Due`, `DuePayment`, `IuranService`, controller iuran dan migrasi relevan di `Web-RT`.
+- Bantuan AI dan pemakaian — Menulis catatan tanpa data individu dengan semua topik belum dikonfirmasi berstatus Ditunda; mendokumentasikan bahwa route API iuran belum tersedia. Tidak menyalin kode Web-RT atau mengaktifkan perilaku penagihan.
+- Verifikasi — `git diff --check` lulus dan pemeriksaan statis `routes/api.php` tidak menemukan route iuran. PHPUnit tidak dijalankan untuk perubahan dokumentasi; `php artisan route:list --path=iuran` terhalang PHP CLI 8.2.12, sedangkan proyek memerlukan PHP >=8.3.
+
+### 2026-12-05 · Hanif · #3 · Claude
+- Inti permintaan : 
+- Kode terkait : issues #3 bukan permintaan pembuatan
+- Bantuan AI :Menyusun panduan teknis langsung ke inti mengenai standar submission repositori, mulai dari atomisitas commit, struktur deskripsi PR yang terukur, penegakan linter/test sebelum merge (pre-commit hooks dan GitHub Actions), hingga manajemen release/tagging.
+
+### 2026-12-06 · Hanif · #9 · Figma (Claude)
+- Inti permintaan : Meminta bantuan pembuatan komponen Hero Banner responsif untuk tampilan utama.
+- Kode terkait : issues #9 (sesuaikan dengan nomor issue/path file komponen hero banner)
+- Bantuan AI : Menyusun struktur kode dan styling komponen Hero Banner beserta pengaturan tata letak (layout) dan tipografi
+- Verifikasi : Menguji tampilan Hero Banner secara lokal di browser pada ukuran layar desktop maupun mobile, serta menyesuaikan aset gambar dan teks agar sesuai dengan standar UI proyek.
