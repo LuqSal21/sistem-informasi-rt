@@ -83,3 +83,8 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait : issues #9 (sesuaikan dengan nomor issue/path file komponen hero banner)
 - Bantuan AI : Menyusun struktur kode dan styling komponen Hero Banner beserta pengaturan tata letak (layout) dan tipografi
 - Verifikasi : Menguji tampilan Hero Banner secara lokal di browser pada ukuran layar desktop maupun mobile, serta menyesuaikan aset gambar dan teks agar sesuai dengan standar UI proyek.
+
+### 2026-12-07 · Hanif · #19 · Claude
+- Inti permintaan — Memindahkan panel berita, pengumuman, dan agenda dari Web-RT ke repo tujuan dan menyambungkannya ke API.
+- Kode terkait — `public/js/pages/admin/berita.js`, `pengumuman.js`, `agenda.js`, dan `public/index.html`.
+- Bantuan AI dan pemakaian — Memeriksa kecocokan endpoint dengan `routes/api.php` repo tujuan dan memilih modul yang backend-nya sudah tersedia. `profil-rt`, `fasilitas`, dan `pengurus` ditunda sampai #6.
