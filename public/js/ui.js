@@ -4,7 +4,7 @@
    ========================================================================= */
 "use strict";
 
-/* Registri global; diisi oleh berkas pages-*.js dan dipakai router di app.js. */
+/* Registri global; diisi oleh berkas di js/pages/ dan dipakai router di app.js. */
 const Pages = {};   // nama halaman → { title, load(ctx), view(data, ctx), after(root, data, ctx) }
 const Actions = {}; // data-action → fn(el, event)
 const Forms = {};   // data-form → fn(form, event)
@@ -165,6 +165,9 @@ function confirmBox({ title, text, confirmLabel = "Ya, lanjutkan", danger = fals
   });
 }
 
+/* ------------------------------ FORMULIR ------------------------------ */
+/* Skema field: { name, label, type, required, options, help, max, min, step,
+   pattern, patternMsg, rows, accept, value, disabled, hidden, validate(values) } */
 function fieldHTML(f, value) {
   const id = "f_" + f.name.replace(/\W/g, "_");
   const v = value !== undefined ? value : f.value;
@@ -281,6 +284,7 @@ function showErrors(form, errors, fields) {
   }
 }
 
+/* Alur kirim formulir standar: validasi klien → panggilan API → tangani 422. */
 async function submitForm(form, fields, send) {
   const btn = form.querySelector('[type="submit"]');
   const values = readForm(form, fields);
@@ -300,6 +304,7 @@ async function submitForm(form, fields, send) {
   }
 }
 
+/* Bentuk FormData / JSON dari nilai formulir; field kosong dikirim sebagai null (JSON) atau "" (multipart). */
 function buildBody(fields, values, extra = {}) {
   const hasFile = fields.some((f) => f.type === "file" && values[f.name]);
   const clean = { ...extra };
@@ -320,6 +325,7 @@ function buildBody(fields, values, extra = {}) {
   return { body: fd, multipart: true };
 }
 
+/* ------------------------------ KOMPONEN ------------------------------ */
 function normMeta(m) {
   if (!m) return null;
   return {
@@ -365,3 +371,161 @@ const metricCard = (ic, label, value, note, i = 0) =>
 const tabsHTML = (tabs, active, action) =>
   '<div class="news-tabs rt-tabs" role="tablist">' + tabs.map((t) =>
     '<button role="tab" class="' + (t.key === active ? "active" : "") + '" data-action="' + action + '" data-tab="' + t.key + '">' + esc(t.label) + (t.count ? ' <span class="tab-count">' + t.count + "</span>" : "") + "</button>").join("") + "</div>";
+
+/* Format dan pilihan yang dipakai lintas halaman. */
+const hariIni = () => isoDate(new Date());
+const bulanPanjang = (ym) => { const [y, m] = ym.split("-"); return MONTHS[+m - 1] + " " + y; };
+const METODE = [{ value: "tunai", label: "Tunai" }, { value: "transfer", label: "Transfer bank" }, { value: "qris", label: "QRIS" }, { value: "lainnya", label: "Lainnya" }];
+const katOptions = (list, jenis) => list.filter((k) => k.aktif && k.jenis === jenis).map((k) => ({ value: k.id, label: k.nama }));
+const FASILITAS_TIPE = { facility: "Fasilitas Lingkungan", service: "Layanan Lingkungan", procedure: "Prosedur Layanan Administrasi", event: "Kegiatan Hari Besar" };
+const initialsOf = (name) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+
+/* Kartu berita dan pengumuman untuk beranda dan daftar publik. */
+const postType = (t) => (t === "berita" ? "Berita" : "Pengumuman");
+function postCard(p, i) {
+  return '<article class="post-card">' + (p.cover_url ? '<img class="post-cover" src="' + esc(p.cover_url) + '" alt="" loading="lazy" />' : "") +
+    '<span class="news-index">' + pad2(i + 1) + '</span><div class="card-meta"><span>' + postType(p._type) + "</span><time>" + fmtTgl(p.published_at) + "</time></div>" +
+    "<h3>" + esc(p.title) + "</h3>" + (p.excerpt ? "<p>" + esc(p.excerpt) + "</p>" : "") +
+    '<button class="text-link" data-action="open-post" data-type="' + p._type + '" data-slug="' + esc(p.slug) + '">Baca selengkapnya ' + icon("arrow", 15) + "</button></article>";
+}
+
+function reportMetric(ic, label, value, note) {
+  return "<article><div><span>" + label + "</span>" + icon(ic, 20) + "</div><strong>" + value + "</strong><p>" + note + "</p></article>";
+}
+
+/* Detail transaksi untuk halaman keuangan warga dan pengurus. */
+function trxAmountCell(t) {
+  return '<span class="' + (t.jenis === "income" ? "amount-in" : "amount-out") + '">' + (t.jenis === "income" ? "+" : "−") + rupiah(t.nominal) + "</span>";
+}
+const trxTypeBadge = (t) => badge(t.jenis_label, t.jenis === "income" ? "income" : "expense");
+
+function trxDetailModal(t) {
+  Modal.open(
+    Modal.head("DETAIL TRANSAKSI", t.deskripsi) +
+    '<div class="detail-amount ' + (t.jenis === "income" ? "is-income" : "") + '"><span>' + icon(t.jenis === "income" ? "download" : "receipt", 20) + "</span><div><small>" + t.jenis_label + "</small><strong>" + (t.jenis === "income" ? "+" : "−") + rupiah(t.nominal) + "</strong></div></div>" +
+    '<dl class="detail-list"><div><dt>Tanggal</dt><dd>' + fmtTglPanjang(t.tanggal) + "</dd></div><div><dt>Kategori</dt><dd>" + esc(t.kategori ? t.kategori.nama : "—") + "</dd></div>" +
+    "<div><dt>Deskripsi</dt><dd>" + esc(t.deskripsi) + "</dd></div>" + (t.dicatat_oleh ? "<div><dt>Dicatat oleh</dt><dd>" + esc(t.dicatat_oleh) + "</dd></div>" : "") +
+    "<div><dt>Bukti</dt><dd>" + (t.bukti_url ? '<button class="text-link" data-action="open-file" data-url="' + esc(t.bukti_url) + '">Lihat bukti</button>' : t.ada_bukti ? "Tersedia (khusus pengurus)" : "Tidak dilampirkan") + "</dd></div></dl>" +
+    '<div class="modal-actions"><button class="btn btn-white" data-action="modal-close">Tutup</button></div>',
+    "detail-modal"
+  );
+}
+const trxRows = {};
+Actions["trx-detail"] = (el) => trxDetailModal(trxRows[el.dataset.id]);
+
+/* --------------------------- CRUD GENERIK ----------------------------- */
+function crudPage(cfg) {
+  const id = cfg.id;
+  const st = { q: "", f: "", page: 1 };
+  const canWrite = () => Auth.can(...cfg.write);
+  const rows = () => (App.data ? App.data.res.data : []);
+  const fieldsFor = (mode, row) => cfg.fields(mode, row, App.data ? App.data.ctx : {});
+
+  async function fetchList() {
+    const query = { q: cfg.search ? st.q : undefined, page: cfg.paged ? st.page : undefined, per_page: cfg.paged ? 10 : undefined };
+    if (cfg.filter) query[cfg.filter.name] = st.f;
+    return Api.get(cfg.endpoint, query);
+  }
+  function listHTML(res) {
+    const data = res.data;
+    const cols = [...cfg.columns];
+    if (canWrite() || cfg.rowActions) {
+      cols.push({ h: "", cls: "act", cell: (r) => (cfg.rowActions ? cfg.rowActions(r, canWrite()) : "") +
+        (canWrite() && !cfg.noEdit ? iconBtn(id + "-edit", "edit", "Ubah", 'data-id="' + r.id + '"') : "") +
+        (canWrite() && !cfg.noDelete ? iconBtn(id + "-del", "trash", "Hapus", 'data-id="' + r.id + '"', true) : "") });
+    }
+    return table(cols, data, emptyInline(cfg.icon || "list", res.pesan || "Belum ada data.", cfg.emptyHint || "Data akan tampil setelah ditambahkan.")) + (cfg.paged ? pagination(res.meta, id + "-page") : "");
+  }
+  async function refresh() {
+    App.region("crud-list", loadingBlock());
+    try { App.data.res = await fetchList(); App.region("crud-list", listHTML(App.data.res)); }
+    catch (e) { App.region("crud-list", errorBlock(e.message)); }
+  }
+
+  Pages["a-" + id] = {
+    title: cfg.title,
+    async load() { const [res, ctx] = await Promise.all([fetchList(), cfg.prepare ? cfg.prepare() : {}]); return { res, ctx }; },
+    view({ res }) {
+      return (
+        contentHeader(cfg.kicker, cfg.title, cfg.subtitle, canWrite() ? '<button class="btn btn-coral" data-action="' + id + '-add">' + icon("plus", 16) + " " + cfg.addLabel + "</button>" : "") +
+        (cfg.search || cfg.filter ? '<div class="table-toolbar">' +
+          (cfg.search ? '<label class="search-box">' + icon("search", 16) + '<input data-input="' + id + '-search" placeholder="Cari…" value="' + esc(st.q) + '" aria-label="Cari" /></label>' : "") +
+          (cfg.filter ? '<select data-change="' + id + '-filter" aria-label="' + cfg.filter.label + '"><option value="">' + cfg.filter.label + "</option>" + cfg.filter.options.map((o) => '<option value="' + o.value + '"' + (st.f === o.value ? " selected" : "") + ">" + o.label + "</option>").join("") + "</select>" : "") + "</div>" : "") +
+        '<section class="panel transaction-panel"><div id="crud-list">' + listHTML(res) + "</div></section>"
+      );
+    },
+  };
+
+  async function openForm(mode, row) {
+    const fields = fieldsFor(mode, row);
+    const values = {};
+    fields.forEach((f) => { if (row) values[f.name] = cfg.toValue ? cfg.toValue(f.name, row) : row[f.name]; });
+    Modal.open(Modal.head(mode === "create" ? "DATA BARU" : "UBAH DATA", mode === "create" ? cfg.addLabel : cfg.editTitle ? cfg.editTitle(row) : "Ubah data") +
+      '<form data-form="' + id + '-form" data-mode="' + mode + '" data-id="' + (row ? row.id : "") + '" novalidate><div class="facility-form"><div class="form-error" role="alert" hidden></div>' +
+      formHTML(fields, values) + (cfg.formNote ? '<div class="complaint-privacy">' + icon("shield", 17) + " " + cfg.formNote + "</div>" : "") + "</div>" +
+      '<div class="modal-actions"><button type="button" class="btn btn-white" data-action="modal-close">Batal</button><button class="btn btn-coral" type="submit">Simpan</button></div></form>', "facility-modal rt-wide");
+  }
+  Actions[id + "-add"] = () => openForm("create", null);
+  Actions[id + "-edit"] = async (el) => {
+    let row = rows().find((r) => String(r.id) === el.dataset.id);
+    try { if (cfg.beforeEdit) row = await cfg.beforeEdit(row); } catch (e) { toastError(e); return; }
+    openForm("edit", row);
+  };
+  Forms[id + "-form"] = async (form) => {
+    const mode = form.dataset.mode;
+    const row = mode === "edit" ? rows().find((r) => String(r.id) === form.dataset.id) : null;
+    const fields = fieldsFor(mode, row);
+    const ok = await submitForm(form, fields, (v) => {
+      const { body } = buildBody(fields, v, cfg.extra ? cfg.extra(v, mode) : {});
+      return mode === "create" ? Api.post(cfg.endpoint, body) : Api.request("PUT", cfg.endpoint + "/" + form.dataset.id, { body });
+    });
+    if (ok) { Modal.close(); toast("Berhasil disimpan", cfg.noun + (mode === "create" ? " ditambahkan." : " diperbarui.")); App.reload(true); }
+  };
+  Actions[id + "-del"] = async (el) => {
+    const row = rows().find((r) => String(r.id) === el.dataset.id);
+    const yes = await confirmBox({ title: "Hapus " + cfg.noun + "?", text: cfg.deleteText ? cfg.deleteText(row) : "Data yang dihapus tidak dapat dikembalikan dari halaman ini.", confirmLabel: "Ya, hapus", danger: true });
+    if (!yes) return;
+    try { await Api.del(cfg.endpoint + "/" + row.id); toast("Berhasil dihapus", cfg.noun + " telah dihapus."); App.reload(true); }
+    catch (e) { toastError(e, "Tidak dapat menghapus"); }
+  };
+  Actions[id + "-search"] = debounce((el) => { st.q = el.value.trim(); st.page = 1; refresh(); });
+  Actions[id + "-filter"] = (el) => { st.f = el.value; st.page = 1; refresh(); };
+  Actions[id + "-page"] = (el) => { st.page = +el.dataset.page; refresh(); };
+  if (cfg.actions) Object.entries(cfg.actions).forEach(([name, fn]) => { Actions[id + "-" + name] = (el) => fn(rows().find((r) => String(r.id) === el.dataset.id), el); });
+}
+
+const imgField = (label = "Foto / gambar") => ({ name: "foto", label, type: "file", accept: "image/jpeg,image/png,image/webp", mime: ["image/jpeg", "image/png", "image/webp"], maxSizeKb: 2048, help: "JPG/PNG/WEBP, maksimal 2 MB. Gunakan foto resmi dari lingkungan RT; jangan memakai foto acak." });
+const yesNo = (v, y, n) => badge(v ? y : n, v ? "success" : "neutral");
+const POST_STATUS = [{ value: "draft", label: "Draft (belum tayang)" }, { value: "published", label: "Tayang ke publik" }];
+
+/* ------------------------- BERITA & PENGUMUMAN ------------------------ */
+function postCfg({ id, title, subtitle, endpoint, noun, addLabel, columns = [], fields = [], toValue }) {
+  return {
+    id, title, subtitle, endpoint, noun, addLabel, kicker: "KONTEN PUBLIK", icon: "megaphone",
+    write: [id + ".kelola"], search: true, paged: true, formNote: "Konten hanya tampil ke publik setelah status diubah menjadi “Tayang”.",
+    filter: { name: "status", label: "Semua status", options: POST_STATUS.map((o) => ({ value: o.value, label: o.value === "draft" ? "Draft" : "Tayang" })) },
+    columns: [
+      { h: "Judul", cell: (r) => "<strong>" + esc(r.title) + "</strong><small>" + esc(r.excerpt || "") + "</small>" },
+      { h: "Status", cell: (r) => statusBadge("post", r.status) + (r.is_pinned ? " " + badge("Disematkan", "info") : "") },
+      { h: "Tayang", cell: (r) => fmtTgl(r.published_at) },
+      ...columns,
+    ],
+    fields: (mode, row) => [
+      { name: "title", label: "Judul", required: true, max: 200 },
+      { name: "excerpt", label: "Ringkasan singkat", type: "textarea", rows: 2, max: 500, help: "Tampil pada kartu daftar." },
+      { name: "body", label: "Isi", type: "textarea", rows: 9, required: true, max: 100000 },
+      { name: "status", label: "Status", type: "select", options: POST_STATUS, blank: false, required: true, value: "draft" },
+      ...fields,
+      { name: "cover", label: "Gambar sampul", type: "file", accept: "image/jpeg,image/png,image/webp", mime: ["image/jpeg", "image/png", "image/webp"], maxSizeKb: 2048, help: row && row.cover_url ? "Sudah ada sampul. Unggah berkas baru untuk menggantinya." : "Opsional. Maksimal 2 MB." },
+    ],
+    toValue,
+    rowActions: (r, w) => (w ? iconBtn(id + "-pub", r.status === "published" ? "eyeOff" : "eye", r.status === "published" ? "Tarik dari publik" : "Publikasikan", 'data-id="' + r.id + '"') : ""),
+    actions: {
+      pub: async (r) => {
+        try { await Api.patch(endpoint + "/" + r.id + "/publikasi", { publikasikan: r.status !== "published" }); toast(r.status === "published" ? "Ditarik dari publik" : "Dipublikasikan", r.title); App.reload(true); }
+        catch (e) { toastError(e); }
+      },
+    },
+    deleteText: (r) => "“" + r.title + "” akan dihapus dan tidak tampil lagi.",
+  };
+}

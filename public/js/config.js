@@ -1,7 +1,12 @@
+/* =========================================================================
+   Konfigurasi frontend. Ubah apiBase bila frontend dan API berbeda alamat,
+   mis. "http://localhost:8000/api/v1" (lalu aktifkan CORS di Laravel).
+   ========================================================================= */
 "use strict";
 
 window.RT_CONFIG = Object.assign({ apiBase: "/api/v1" }, window.RT_CONFIG || {});
 
+/* Fakta statis yang bersumber langsung dari PRD (bukan data dummy). */
 const RT = {
   name: "RT 007 RW 002",
   short: "RT 07",
@@ -9,12 +14,14 @@ const RT = {
   kelurahan: "Kelurahan Keputih",
   kecamatan: "Kecamatan Sukolilo",
   kota: "Kota Surabaya",
+  /* Cadangan tautan peta bila Ketua RT belum mengisi tautan resmi di Pengaturan. */
   maps: "https://www.google.com/maps/search/?api=1&query=Perumahan+Sukolilo+Park+Regency+Keputih+Sukolilo+Surabaya",
 };
 
 const MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 
-//Hero Slide
+/* Slide Hero Banner: foto dari folder asset. Judul/teks slide pertama dapat
+   ditimpa dari Pengaturan Konten (hero_judul, hero_teks, gambar hero). */
 const HERO_SLIDES = [
   {
     eyebrow: "RT 007 RW 002 • SURABAYA",
