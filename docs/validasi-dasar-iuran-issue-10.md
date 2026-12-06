@@ -2,46 +2,117 @@
 
 ## Status catatan
 
-Catatan ini disusun pada 2026-12-05 dari isi issue dan kode yang tersedia. Belum ada hasil kesepakatan bendahara yang diberikan atau tercatat pada issue. Karena itu, belum ada aturan iuran yang dapat dinyatakan disetujui; seluruh topik di bawah berstatus **Ditunda — perlu konfirmasi bendahara**. Status ini bukan keputusan tentang kewajiban warga.
+Catatan ini memuat hasil wawancara dengan pihak RT pada dokumentasi 6 Desember 2026 beserta klarifikasi lanjutan mengenai penagihan kembali dan batas rekap pembayaran.
 
-Catatan tidak memuat data individu. Ubah status menjadi **Disetujui** hanya setelah keputusan benar-benar dikonfirmasi, lalu catat rumusan aturan dan dampaknya sebelum membuka fitur.
+Issue #10 mencakup dokumentasi dan validasi aturan bisnis iuran. Hasilnya menjadi acuan untuk pembuatan tagihan pada Issue #11 serta pencatatan dan verifikasi pembayaran pada Issue #12. Issue #7 dan #8 tetap berada di luar lingkup pekerjaan ini.
 
-## Keputusan disetujui
+Catatan ini tidak memuat data individu. Pertanyaan yang masih terbuka dicantumkan agar tim dapat mengonfirmasinya kepada pengurus RT sebelum menerapkan aturan terkait.
 
-Belum ada.
+## Hasil wawancara dan klarifikasi
 
-## Keputusan ditunda dan dampak teknis
+### 1. Tarif dan periode iuran rumah atau kavling
 
-| Topik | Status | Dampak yang perlu diputuskan sebelum implementasi |
+Iuran dihitung per bulan berdasarkan kondisi properti.
+
+| Kondisi properti | Tarif per bulan |
+| --- | --- |
+| Kavling atau rumah kosong | Rp50.000 |
+| Rumah dihuni pemilik | Rp100.000 |
+| Rumah dihuni penyewa atau penghuni kontrak | Rp100.000 |
+
+Tanggal jatuh tempo, masa tenggang, dan waktu suatu kewajiban mulai dianggap menunggak masih perlu dikonfirmasi. Dasar tarif di atas juga belum menentukan siapa yang dicatat sebagai penanggung jawab tagihan.
+
+### 2. Dasar perhitungan iuran kos
+
+Tarif kos adalah **Rp100.000 per bulan untuk setiap kelipatan 10 kamar**. Dasar perhitungannya adalah **seluruh kamar yang tersedia**, termasuk kamar yang sedang kosong.
+
+Sebagai contoh, kos yang memiliki 20 kamar tersedia dikenai Rp200.000 per bulan meskipun hanya 12 kamar yang terisi. Jika kos hanya memiliki 12 kamar tersedia, perhitungan untuk 2 kamar di luar kelipatan 10 masih perlu dikonfirmasi.
+
+Pengurus RT juga perlu mengonfirmasi apakah satu properti kos menerima satu tagihan dan siapa yang dicatat sebagai penanggung jawabnya.
+
+### 3. Pembayaran tunai
+
+1. Warga membayar iuran kepada petugas penarik iuran keliling.
+2. Petugas mencatat pembayaran di Buku Iuran RT dan menandatangani Kartu Iuran RT milik warga.
+3. Pada akhir bulan, petugas menyetorkan uang ke rekening bank RT dan menyerahkan Buku Iuran RT kepada bendahara.
+4. Bendahara memeriksa buku dan memasukkan catatan pembayaran ke komputer.
+
+Untuk penerapan di sistem, masih perlu dikonfirmasi kapan pembayaran tunai dapat ditandai terverifikasi dan kapan tagihan dinyatakan lunas. Bukti yang diperiksa pada tahap penerimaan oleh petugas dan tahap pemeriksaan oleh bendahara perlu mengikuti prosedur yang disepakati RT.
+
+### 4. Pembayaran melalui transfer
+
+1. Warga mentransfer iuran ke rekening bank RT dan memberi tahu bendahara.
+2. Bendahara memeriksa mutasi rekening dan mencocokkan pembayaran dengan tagihan warga.
+3. Bendahara mencatat hasil verifikasi.
+
+Kewajiban warga untuk menyerahkan bukti transfer tambahan serta prosedur untuk transfer yang belum dapat dicocokkan masih perlu dikonfirmasi.
+
+### 5. Penagihan kembali
+
+Pada umumnya, iuran tetap ditagih kembali. Pelaksanaannya bersifat **kondisional**, dan **pengurus RT menentukan tindak lanjut untuk masing-masing kasus**.
+
+Untuk Issue #11, penagihan kembali perlu mengacu pada catatan kewajiban dan periode yang bersangkutan. Tindak lanjut atas tagihan yang sudah tercatat tidak dengan sendirinya menimbulkan kewajiban kedua untuk periode yang sama.
+
+### 6. Batas rekap pembayaran
+
+**Rekap pembayaran yang tersedia baru sampai Juli.** Untuk periode mulai Agustus, status pembayaran warga perlu dicocokkan dengan rekap lanjutan atau dikonfirmasi kepada bendahara.
+
+Ketiadaan data setelah Juli belum cukup untuk menyimpulkan bahwa warga menunggak. Pada saat memasukkan data historis, status pembayaran periode tersebut tetap belum terkonfirmasi sampai tersedia dasar pencatatannya.
+
+## Hal yang masih perlu dikonfirmasi kepada pengurus RT
+
+| Topik | Pertanyaan untuk pengurus RT | Dampak terhadap sistem |
 | --- | --- | --- |
-| Unit penagihan: akun, rumah/properti, atau KK | Ditunda | Skema tujuan saat ini mensyaratkan `dues.user_id`, menyediakan `property_id` opsional, dan membatasi satu tagihan per akun/aturan/periode. Penagihan per properti atau KK mungkin memerlukan perubahan kunci pemilik tagihan dan batas unik. |
-| Properti/kavling kosong | Ditunda | Properti memiliki status `occupied` atau `vacant`, tetapi belum ada aturan yang menyatakan apakah status kosong menimbulkan kewajiban atau siapa yang ditagih. |
-| Perpindahan pemilik/penghuni | Ditunda | Tagihan terikat ke akun dan dapat menyimpan properti; model tujuan belum menyimpan riwayat kepemilikan efektif per periode. Perlu diputuskan siapa yang bertanggung jawab untuk periode yang sedang berjalan dan bagaimana riwayat tagihan dipertahankan. |
-| Periode, nominal, dan tenggat | Ditunda | Aturan menyimpan nominal dan hari tenggat opsional; tagihan menyimpan periode, nominal, dan tanggal tenggat. Frekuensi, perubahan nominal, pengecualian, dan batas periode belum disepakati. |
-| Pembayaran di muka | Ditunda | Pembayaran saat ini terhubung ke tagihan tertentu. Perlu diputuskan apakah pembayaran boleh dialokasikan ke periode mendatang dan bagaimana pencatatannya. |
-| Pembayaran parsial | Ditunda | Skema dapat menyimpan beberapa pembayaran pada satu tagihan, tetapi aturan kapan pembayaran dihitung, sisa tagihan, dan status pelunasan perlu disepakati dan diuji. |
-| Verifier dan cara penagihan | Ditunda | Pembayaran memiliki status, `verified_by`, dan `verified_at`; belum ada prosedur persetujuan bendahara/pengurus atau cara penagihan yang disepakati. |
-| Metode pembayaran | Ditunda | Kolom metode tersedia, tetapi daftar metode yang diizinkan, bukti yang dibutuhkan, dan perlakuan pembayaran tunai/non-tunai belum disepakati. |
-| Kategori pemasukan | Ditunda | Pembayaran dapat dihubungkan ke transaksi, tetapi kategori pemasukan yang dipakai dan apakah wajib dipilih belum disepakati. |
-| Waktu penerimaan masuk kas | Ditunda | Perlu diputuskan apakah penerimaan diakui saat warga membayar, saat bukti diverifikasi, atau pada waktu lain; keputusan memengaruhi tanggal transaksi dan rekonsiliasi saldo. |
+| Jumlah kamar kos di luar kelipatan 10 | Bagaimana menghitung tarif untuk 1–9 kamar, 11–19 kamar, dan jumlah lain di luar kelipatan 10? | Rumus untuk jumlah tersebut menunggu keputusan RT. |
+| Unit tagihan dan penanggung jawab | Apakah satu kewajiban dicatat per properti, akun warga, atau KK? Untuk kos, apakah satu properti menerima satu tagihan, dan siapa penanggung jawabnya? | Menentukan pemilik tagihan dan cara mencegah tagihan ganda pada periode yang sama. |
+| Tenggat bulanan | Kapan tagihan jatuh tempo, apakah ada masa tenggang, dan kapan tagihan dianggap menunggak? | Menentukan tenggat dan dasar penetapan tunggakan. |
+| Pembayaran sebagian | Apakah warga boleh membayar sebagian? Jika boleh, bagaimana sisa kewajiban dicatat dan kapan tagihan dianggap lunas? | Menentukan perhitungan sisa tagihan dan status pelunasan. |
+| Pembayaran di muka | Apakah pembayaran dapat dialokasikan ke bulan mendatang? Bagaimana menentukan bulan yang dibayar? | Menentukan hubungan antara pembayaran dan periode tagihan. |
+| Pergantian pemilik atau penghuni | Jika pergantian terjadi di tengah bulan, siapa yang bertanggung jawab dan apakah nominal dibagi secara proporsional? | Menentukan penanggung jawab dan nominal untuk bulan peralihan. |
+| Verifikasi pembayaran tunai | Kapan pembayaran dianggap terverifikasi? Bagaimana jika jumlah pada buku berbeda dari uang yang disetorkan? | Menentukan bukti, waktu verifikasi, dan tindak lanjut atas selisih. |
+| Bukti pembayaran transfer | Apakah mutasi rekening sudah cukup? Apakah warga wajib menyerahkan bukti tambahan? Bagaimana menangani transfer yang belum dapat dicocokkan? | Menentukan bukti yang disimpan dan proses pencocokan oleh bendahara. |
+| Kategori pemasukan | Kategori pemasukan kas apa yang digunakan untuk iuran? | Menentukan kategori transaksi saat penerimaan dicatat. |
+| Waktu pengakuan kas | Untuk tunai, apakah tanggal kas mengikuti penerimaan oleh petugas atau penyetoran? Untuk transfer, apakah mengikuti tanggal dana masuk atau tanggal verifikasi? | Menentukan tanggal transaksi untuk laporan dan rekonsiliasi kas. |
 
-## Status fitur dan pengamanan
+## Dampak terhadap skema dan fitur
 
-Di repo tujuan sudah ada migrasi/model aturan, tagihan, dan pembayaran. Namun belum ada controller atau route API iuran yang terdaftar di `routes/api.php`. Dengan demikian, fitur penagihan/pembayaran belum dapat digunakan melalui API. Jangan menambah route, mengaktifkan penagihan nyata, atau menganggap keputusan dari Web-RT sebagai kebijakan RT sebelum topik di atas dikonfirmasi.
+Berdasarkan pemeriksaan repo tujuan yang dicatat untuk Issue #10, migrasi dan model dasar iuran sudah tersedia. Pada versi yang diperiksa, service, controller, dan route API iuran belum tersedia.
 
-Struktur data yang sudah ada bukan bukti bahwa aturan bisnisnya telah disetujui. Jika keputusan bendahara membutuhkan unit tagihan atau relasi yang berbeda, sesuaikan skema sebelum mengaktifkan endpoint.
+| Komponen | Kondisi pada versi yang diperiksa | Dampak untuk implementasi |
+| --- | --- | --- |
+| `DueRule` | Menyimpan satu nominal dan `due_day` opsional. | Tarif rumah kosong, rumah dihuni, dan kos perlu dapat dibedakan. Perhitungan sisa kamar kos dan tenggat mengikuti konfirmasi RT. |
+| `Due` dan `User` | `Due` mewajibkan `user_id`, menyediakan `property_id` opsional, serta menyimpan periode, nominal, dan tenggat. Batas unik berlaku per akun, aturan, dan periode. `User` terhubung ke satu properti. | Kesesuaian relasi dan batas unik perlu ditinjau setelah unit tagihan serta penanggung jawab disepakati. Penagihan kembali perlu menjaga agar kewajiban yang sama tidak tercatat dua kali. |
+| `Property` | Memiliki status `occupied` atau `vacant`. Tipe kos dan jumlah kamar tersedia belum dimodelkan. Skema yang diperiksa juga belum memiliki relasi KK atau data penghuni. | Perhitungan iuran kos memerlukan data jenis properti dan jumlah kamar tersedia. |
+| `DuePayment` | Menyimpan metode, lokasi berkas bukti, status, pengirim, petugas dan waktu verifikasi, serta tautan transaksi opsional. | Alur tunai perlu memperhitungkan catatan buku dan kartu, setoran kolektif akhir bulan, serta pemeriksaan bendahara. Alur transfer perlu mendukung pencocokan dengan mutasi rekening. |
+| Transaksi kas | Memiliki kategori dan tanggal transaksi. | Kategori pemasukan iuran dan tanggal pengakuan kas mengikuti keputusan pengurus RT. |
+
+### Acuan untuk Issue #11 — Pembuatan tagihan
+
+- Gunakan tarif bulanan yang telah dikonfirmasi sesuai kondisi properti.
+- Untuk kos, gunakan jumlah kamar tersedia. Perhitungan otomatis bagi jumlah kamar di luar kelipatan 10 menunggu konfirmasi RT.
+- Sebelum penerbitan otomatis, pastikan unit tagihan, penanggung jawab, dan tenggat telah disepakati.
+- Untuk penagihan kembali, ikuti keputusan pengurus RT pada kasus terkait dan periksa terlebih dahulu tagihan yang sudah tercatat untuk periode tersebut.
+
+### Acuan untuk Issue #12 — Pencatatan dan verifikasi pembayaran
+
+- Gunakan alur tunai dan transfer sesuai hasil wawancara.
+- Untuk tunai, bedakan waktu warga membayar kepada petugas, waktu petugas menyetor, dan waktu bendahara memeriksa catatan.
+- Untuk transfer, catat hasil pencocokan mutasi rekening dengan tagihan warga.
+- Tetapkan status akhir pembayaran dan pencatatan kas setelah ketentuan bukti, verifikasi, penanganan selisih, dan waktu pengakuan kas dikonfirmasi.
+- Terapkan pembayaran sebagian dan pembayaran di muka setelah aturan alokasinya disepakati.
+- Saat memasukkan riwayat pembayaran, gunakan rekap yang tersedia sampai Juli. Untuk periode setelahnya, tunggu data lanjutan atau konfirmasi bendahara sebelum menetapkan status historis warga.
 
 ## Referensi Web-RT yang ditinjau
 
-Web-RT dipakai sebagai sumber baca untuk memahami pilihan implementasi, bukan sebagai sumber keputusan kebijakan:
+Repo Web-RT digunakan sebagai referensi pola implementasi. Keputusan mengenai tarif, penanggung jawab, pembayaran, dan penagihan tetap mengacu pada hasil validasi dengan pengurus RT.
 
-- Relasi akun/properti/penghuni: `app/Models/User.php`, `app/Models/Property.php`, `app/Models/Resident.php`, dan migrasi `database/migrations/2026_11_23_000003_create_properties_table.php` sampai `2026_11_23_000005_create_residents_table.php`.
-- Aturan, tagihan, pembayaran, dan alurnya: `app/Models/DueRule.php`, `app/Models/Due.php`, `app/Models/DuePayment.php`, `app/Services/IuranService.php`, serta controller iuran admin dan warga.
-- Rekonsiliasi transaksi: `database/migrations/2026_11_23_000006_create_transaction_categories_table.php` dan `2026_11_23_000007_create_transactions_table.php`.
+- Relasi akun, properti, dan penghuni mencakup `app/Models/User.php`, `app/Models/Property.php`, `app/Models/Resident.php`, serta migrasi terkait.
+- Aturan, tagihan, dan pembayaran mencakup `app/Models/DueRule.php`, `app/Models/Due.php`, `app/Models/DuePayment.php`, `app/Services/IuranService.php`, serta controller iuran admin dan warga.
+- Pencatatan dan rekonsiliasi kas mengacu pada migrasi kategori transaksi dan transaksi.
 
 ## Langkah sebelum fitur diaktifkan
 
-1. Konfirmasi setiap topik tertunda dengan bendahara dan catat keputusan tanpa data individu.
-2. Tandai keputusan yang disepakati sebagai **Disetujui**; pertahankan yang belum diputuskan sebagai **Ditunda**.
-3. Petakan keputusan ke perubahan skema/API dan tes fitur yang mencakup kasus batasnya.
-4. Aktifkan route hanya untuk perilaku yang sudah disetujui dan sudah diverifikasi.
+1. Konfirmasikan pertanyaan terbuka kepada pengurus RT dan perbarui dokumen tanpa mencantumkan data individu.
+2. Petakan keputusan yang telah disepakati ke skema, API, dan pengujian pada Issue #11 dan #12.
+3. Uji kasus yang memengaruhi kewajiban warga, termasuk penagihan kembali untuk periode yang sama dan pembacaan status historis setelah batas rekap Juli.
+4. Aktifkan fitur terkait setelah aturan bisnisnya disetujui dan hasil pengujiannya diverifikasi.
