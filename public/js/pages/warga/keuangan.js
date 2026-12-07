@@ -30,7 +30,7 @@
     view({ res, kategori }) {
       return (
         contentHeader("TRANSPARANSI KAS", "Detail Keuangan", "Riwayat pemasukan dan pengeluaran kas RT. Hanya transaksi yang benar-benar terjadi yang ditampilkan.",
-          '<button class="btn btn-white" data-action="go" data-to="/laporan-keuangan">Lihat ringkasan & grafik</button>') +
+          Pages.laporan ? '<button class="btn btn-white" data-action="go" data-to="/laporan-keuangan">Lihat ringkasan & grafik</button>' : "") +
         '<form class="filter-bar fin-filter" data-form="fin-filter" novalidate>' +
         '<label>Dari tanggal<input type="date" name="dari" value="' + esc(finState.dari) + '" max="' + hariIni() + '" /></label>' +
         '<label>Sampai tanggal<input type="date" name="sampai" value="' + esc(finState.sampai) + '" max="' + hariIni() + '" /></label>' +

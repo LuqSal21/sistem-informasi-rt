@@ -126,3 +126,11 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait — `public/js/pages/admin/`, `public/js/ui.js`, dan rute API konten.
 - Bantuan AI dan pemakaian — Meninjau publikasi dan validasi, serta menjalankan uji DOM dengan respons API simulasi dan tes Laravel.
 - Verifikasi — Uji DOM lulus untuk simpan profil, pesan API 422, kirim foto multipart, penanda publikasi, dan penolakan waktu agenda. PHPUnit lulus 29 tes dan 403 asersi.
+
+
+### 2026-12-07 · Luqman · #19 · Codex
+
+- Inti permintaan — Selesaikan integrasi beranda, agenda, detail kas, dan navigasi iuran warga.
+- Kode terkait — `BerandaController`, rute API warga, `beranda.js`, `keuangan.js`, `BerandaWargaTest`, dan `KeuanganReportingTest`.
+- Bantuan AI dan pemakaian — Mengadaptasi beranda Web-RT. Membatasi ringkasan iuran ke tagihan akun aktif dan pembayaran terverifikasi yang sudah tercatat, serta menghubungkan navigasi, pengumuman, dan status kosong.
+- Verifikasi — PHPUnit lulus 30 tes dan 418 asersi. Uji DOM dengan respons simulasi lulus untuk beranda, navigasi iuran, detail agenda dan filter dua tanggal. Pint lulus.
