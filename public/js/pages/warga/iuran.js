@@ -2,10 +2,20 @@
 "use strict";
 
 {
+  const ringkasanIuran = Pages["w-iuran"];
   Pages["w-iuran"] = {
     title: "Iuran Saya",
-    load: async () => ({ ...(await Api.get("/warga/iuran")) }),
+    async load() {
+      try {
+        return await Api.get("/warga/iuran");
+      } catch (error) {
+        if (error.status !== 404) throw error;
+        return { ringkasanSaja: await ringkasanIuran.load() };
+      }
+    },
     view(res) {
+      if (res.ringkasanSaja) return ringkasanIuran.view(res.ringkasanSaja);
+
       const d = res.data;
       const iu = d.ringkasan;
       return (
@@ -32,7 +42,7 @@
           { h: "Sisa", cls: "num", cell: (t) => rupiah(t.sisa) },
           { h: "Tenggat", cell: (t) => fmtTgl(t.tenggat) },
           { h: "Status", cell: (t) => statusBadge("due", t.status) + (t.ada_pembayaran_menunggu ? "<small>Ada pembayaran menunggu verifikasi</small>" : "") },
-          { h: "", cls: "act", cell: (t) => (t.sisa > 0 ? '<button class="btn btn-navy btn-sm" data-action="iuran-transfer" data-id="' + t.id + '">Bayar transfer</button> ' : "") + iconBtn("iuran-riwayat", "list", "Riwayat pembayaran", 'data-id="' + t.id + '"') },
+          { h: "", cls: "act", cell: (t) => (t.sisa > 0 ? '<button class="btn btn-navy btn-sm" data-action="iuran-transfer" data-id="' + t.id + '">Bayar transfer</button> <button class="btn btn-white btn-sm" data-action="iuran-lapor" data-id="' + t.id + '">Lapor pembayaran</button> ' : "") + iconBtn("iuran-riwayat", "list", "Riwayat pembayaran", 'data-id="' + t.id + '"') },
         ], d.tagihan, emptyInline("wallet", res.pesan || "Belum ada data iuran.", "Tagihan akan tampil setelah bendahara membuat tagihan untuk akun Anda.")) + "</section>"
       );
     },
@@ -74,7 +84,7 @@
     const fields = laporFields(t.sisa);
     const ok = await submitForm(form, fields, (v) => {
       const { body } = buildBody(fields, v);
-      return Api.post("/warga/iuran/" + t.id + "/pembayaran", body.append ? body : { nominal: body.nominal, tanggal_bayar: body.tanggal_bayar, metode: body.metode, referensi: body.referensi });
+      return Api.post("/warga/iuran/" + t.id + "/pembayaran", body);
     });
     if (ok) { Modal.close(); toast("Pembayaran dilaporkan", "Menunggu verifikasi bendahara."); App.reload(true); }
   };
