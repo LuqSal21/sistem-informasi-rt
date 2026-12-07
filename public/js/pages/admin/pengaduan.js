@@ -36,13 +36,19 @@
     { name: "tanggapan", label: "Tanggapan untuk warga", type: "textarea", rows: 4, max: 5000, always: true, help: "Wajib diisi bila status Selesai atau Ditolak.",
       validate: (v) => ((v.status === "resolved" || v.status === "rejected") && !v.tanggapan ? "Tanggapan wajib diisi untuk status Selesai/Ditolak." : "") },
   ];
-  Actions["ag-open"] = (el) => {
-    const c = App.data.data.find((x) => String(x.id) === el.dataset.id);
-    Modal.open(Modal.head("PENGADUAN • " + c.kategori.toUpperCase(), c.subjek) +
-      '<form data-form="ag-form" data-id="' + c.id + '" novalidate><div class="facility-form"><div class="form-error" role="alert" hidden></div>' +
-      '<dl class="detail-list"><div><dt>Pelapor</dt><dd>' + esc(c.pelapor ? c.pelapor.nama : "—") + (c.pelapor && c.pelapor.telepon ? " • " + esc(c.pelapor.telepon) : "") + "</dd></div><div><dt>Dikirim</dt><dd>" + fmtWaktu(c.dibuat_pada) + "</dd></div></dl>" +
-      '<div class="pg-text">' + paragraphs(c.isi) + "</div>" + formHTML(agFields, { status: c.status, tanggapan: c.tanggapan || "" }) + "</div>" +
-      '<div class="modal-actions"><button type="button" class="btn btn-white" data-action="modal-close">Tutup</button><button class="btn btn-coral" type="submit">Simpan tanggapan</button></div></form>', "facility-modal rt-wide");
+  Actions["ag-open"] = async (el) => {
+    const route = App.route;
+    try {
+      const { data: c } = await Api.get("/admin/pengaduan/" + encodeURIComponent(el.dataset.id));
+      if (App.route !== route) return;
+      Modal.open(Modal.head("PENGADUAN • " + c.kategori.toUpperCase(), c.subjek) +
+        '<form data-form="ag-form" data-id="' + c.id + '" novalidate><div class="facility-form"><div class="form-error" role="alert" hidden></div>' +
+        '<dl class="detail-list"><div><dt>Pelapor</dt><dd>' + esc(c.pelapor ? c.pelapor.nama : "—") + (c.pelapor && c.pelapor.telepon ? " • " + esc(c.pelapor.telepon) : "") + "</dd></div><div><dt>Dikirim</dt><dd>" + fmtWaktu(c.dibuat_pada) + "</dd></div></dl>" +
+        '<div class="pg-text">' + paragraphs(c.isi) + "</div>" + formHTML(agFields, { status: c.status, tanggapan: c.tanggapan || "" }) + "</div>" +
+        '<div class="modal-actions"><button type="button" class="btn btn-white" data-action="modal-close">Tutup</button><button class="btn btn-coral" type="submit">Simpan tanggapan</button></div></form>', "facility-modal rt-wide");
+    } catch (error) {
+      if (App.route === route) toastError(error, "Pengaduan tidak dapat dibuka");
+    }
   };
   Forms["ag-form"] = async (form) => {
     const ok = await submitForm(form, agFields, (v) => Api.put("/admin/pengaduan/" + form.dataset.id, { status: v.status, tanggapan: v.tanggapan || null }));
