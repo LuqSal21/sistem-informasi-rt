@@ -118,3 +118,35 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait — Migrasi `complaints`, `Complaint`, `ComplaintResource`, controller pengaduan warga dan admin, rute API, dan `PengaduanTest`.
 - Bantuan AI dan pemakaian — Mengadaptasi modul dari Web-RT di branch `feat/14-pengaduan-warga`. Menautkan pelapor ke akun aktif, membatasi daftar dan detail berdasarkan pelapor, serta menyimpan status dan tanggapan petugas berizin dalam transaksi.
 - Verifikasi — PHPUnit lulus dengan 29 tes dan 403 asersi. Tes baru mencakup tanggapan terbaru, batas akses antarwarga, izin petugas, dan validasi payload. Daftar route menampilkan enam endpoint pengaduan.
+
+
+### 2026-12-07 · Luqman · #16 · Codex
+
+- Inti permintaan — Verifikasi integrasi panel konten Hanif sebelum merge.
+- Kode terkait — `public/js/pages/admin/`, `public/js/ui.js`, dan rute API konten.
+- Bantuan AI dan pemakaian — Meninjau publikasi dan validasi, serta menjalankan uji DOM dengan respons API simulasi dan tes Laravel.
+- Verifikasi — Uji DOM lulus untuk simpan profil, pesan API 422, kirim foto multipart, penanda publikasi, dan penolakan waktu agenda. PHPUnit lulus 29 tes dan 403 asersi.
+
+
+### 2026-12-07 · Luqman · #19 · Codex
+
+- Inti permintaan — Selesaikan integrasi beranda, agenda, detail kas, dan navigasi iuran warga.
+- Kode terkait — `BerandaController`, rute API warga, `beranda.js`, `keuangan.js`, `BerandaWargaTest`, dan `KeuanganReportingTest`.
+- Bantuan AI dan pemakaian — Mengadaptasi beranda Web-RT. Membatasi ringkasan iuran ke tagihan akun aktif dan pembayaran terverifikasi yang sudah tercatat, serta menghubungkan navigasi, pengumuman, dan status kosong.
+- Verifikasi — PHPUnit lulus 30 tes dan 418 asersi. Uji DOM dengan respons simulasi lulus untuk beranda, navigasi iuran, detail agenda dan filter dua tanggal. Pint lulus.
+
+
+### 2026-12-07 · Luqman · #20 · Codex
+
+- Inti permintaan — Selesaikan integrasi dashboard, akun pengguna, dan jejak audit.
+- Kode terkait — `DashboardController`, rute API admin, `dashboard.js`, `pengguna.js`, `audit.js`, dan `DashboardPengurusTest`.
+- Bantuan AI dan pemakaian — Mengadaptasi ringkasan Web-RT dengan izin per kartu, menyesuaikan email wajib, serta menyelaraskan login dan daftar modul dengan API yang tersedia.
+- Verifikasi — PHPUnit lulus 31 tes dan 433 asersi. Uji DOM dengan respons simulasi lulus untuk dashboard sesuai izin, menu pengguna dan audit, dan validasi login. Pint dan cek sintaks skrip lulus.
+
+
+### 2026-12-07 · Luqman · #18 · Codex
+
+- Inti permintaan — Selesaikan integrasi lima halaman publik pada PR #39.
+- Kode terkait — `Publik/BerandaController.php`, `routes/api.php`, `routes/web.php`, `public/index.html`, skrip publik, dan `BerandaPublikTest`.
+- Bantuan AI dan pemakaian — Mengadaptasi API beranda Web-RT, menyelesaikan konflik pemuatan script, menyajikan beranda di rute utama, dan memakai layout banner tanpa foto bawaan sampai gambar resmi diunggah.
+- Verifikasi — PHPUnit lulus 33 tes dan 452 asersi. Uji DOM dengan respons API simulasi lulus pada lima halaman, termasuk filter bulan, grafik, keadaan kosong, detail pengumuman, dan tautan lokasi.

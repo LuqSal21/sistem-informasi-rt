@@ -19,7 +19,7 @@ function heroSliderHTML(slides) {
   const slide = slides[App.heroSlide];
   return (
     '<section class="photo-hero" aria-label="Sorotan informasi ' + RT.name + '">' +
-    slides.map((s, i) => '<div class="photo-hero-bg' + (i === App.heroSlide ? " active" : "") + '" style="background-image:url(&quot;' + esc(s.image) + '&quot;)"></div>').join("") +
+    slides.map((s, i) => '<div class="photo-hero-bg' + (i === App.heroSlide ? " active" : "") + '"' + (s.image ? ' style="background-image:url(&quot;' + esc(s.image) + '&quot;)"' : '') + '></div>').join("") +
     '<div class="photo-hero-shade"></div><div class="container photo-hero-inner"><div class="photo-hero-copy" data-hero-copy>' + heroCopyHTML(slide) + "</div>" +
     '<div class="photo-hero-side"><span>SOROTAN</span><strong data-hero-index>' + pad2(App.heroSlide + 1) + "</strong><small>/ " + pad2(slides.length) + "</small></div></div>" +
     '<div class="container photo-hero-controls"><div class="hero-dots">' +
