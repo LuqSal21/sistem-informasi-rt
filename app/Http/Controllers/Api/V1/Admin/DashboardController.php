@@ -7,6 +7,7 @@ use App\Models\Agenda;
 use App\Models\Announcement;
 use App\Models\Complaint;
 use App\Models\News;
+use App\Models\Property;
 use App\Models\User;
 use App\Services\KeuanganService;
 use Illuminate\Http\JsonResponse;
@@ -57,6 +58,10 @@ class DashboardController extends Controller
                 'akun_warga' => User::where('role', User::ROLE_WARGA)->count(),
                 'akun_pengurus' => User::where('role', '!=', User::ROLE_WARGA)->count(),
             ];
+        }
+
+        if (config('rt.modul.properti') && in_array('properti.kelola', $izin, true)) {
+            $data['data']['properti'] = Property::count();
         }
 
         return response()->json(['data' => (object) $data]);
