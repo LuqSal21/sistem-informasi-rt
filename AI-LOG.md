@@ -166,3 +166,11 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait — `Admin/DashboardController`, `Property`, dan `DashboardPengurusTest`.
 - Bantuan AI dan pemakaian — Mengadaptasi hitungan properti dari Web-RT dengan syarat `rt.modul.properti` dan izin `properti.kelola`. Statistik dashboard data warga dan iuran menunggu kesiapan modul sumber.
 - Verifikasi — PHPUnit lulus 34 tes dan 460 asersi. Tes baru mencakup flag nonaktif, akun berizin, dan akun tanpa izin properti. Pint lulus.
+
+
+### 2026-12-07 · Umum · #15 · Codex
+
+- Inti permintaan — Periksa dan perbaiki integrasi pengaduan pada PR #46.
+- Kode terkait — `public/index.html`, `public/js/config.js`, dan modul pengaduan warga dan admin.
+- Bantuan AI dan pemakaian — Menghapus pemuatan skrip ganda, mempertahankan kebijakan banner, dan memuat detail terbaru melalui endpoint sesuai peran.
+- Verifikasi — PHPUnit lulus 34 tes dan 460 asersi. Uji DOM dengan simulasi API lulus untuk kirim laporan, validasi, penanganan 422, tanggapan, dan detail terbaru.
