@@ -87,3 +87,18 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait : issues #9 (sesuaikan dengan nomor issue/path file komponen hero banner)
 - Bantuan AI : Menyusun struktur kode dan styling komponen Hero Banner beserta pengaturan tata letak (layout) dan tipografi
 - Verifikasi : Menguji tampilan Hero Banner secara lokal di browser pada ukuran layar desktop maupun mobile, serta menyesuaikan aset gambar dan teks agar sesuai dengan standar UI proyek.
+
+### 2026-12-07 · Luqman · #6 · Codex
+
+- Inti permintaan — Petakan implementasi referensi untuk profil, fasilitas, layanan, struktur pengurus, dan demografi agregat.
+- Kode terkait — `ProfilService`, `Setting`, controller pengaturan dan konten, serta `routes/api.php`.
+- Bantuan AI dan pemakaian — Meninjau alur pengaturan dan publikasi di Web-RT, membandingkan izin dan rute repo tujuan, serta menyusun skenario uji API. Tahap persiapan sebelum implementasi.
+- Verifikasi — Izin `konten.kelola` sudah tersedia dan rute Issue #6 belum ada pada checkout lokal. Pengujian belum dijalankan.
+
+
+### 2026-12-07 · Luqman · #6 · Codex
+
+- Inti permintaan — Implementasikan API pengaturan profil, fasilitas, prosedur layanan, struktur pengurus, dan demografi agregat.
+- Kode terkait — `ProfilService`, `Setting`, `Facility`, `BoardMember`, controller konten, rute API, migrasi, dan `ProfilKontenTest`.
+- Bantuan AI dan pemakaian — Mengadaptasi modul terkait dari Web-RT di branch `feat/6-profil-fasilitas`. Menambahkan penyaringan data publik, pratinjau foto draf bertanda tangan, validasi media, serta panduan pengisian kontak, peta, dan prosedur di README.
+- Verifikasi — PHPUnit pada basis main GitHub yang tersedia lulus dengan 27 tes dan 354 asersi, termasuk izin, publikasi dan penarikan konten/foto, demografi, serta validasi dan penggantian logo.
