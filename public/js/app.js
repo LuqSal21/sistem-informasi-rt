@@ -1,6 +1,12 @@
-
+/* =========================================================================
+   Website Sistem Informasi RT 007 RW 002 — Perumahan Sukolilo Park Regency
+   Router (hash), layout, penjaga akses, dan penanganan event global.
+   Muat setelah config.js, api.js, auth.js, ui.js, dan seluruh skrip halaman di js/pages/.
+   ========================================================================= */
 "use strict";
 
+/* ------------------------------ RUTE ---------------------------------- */
+/* access: "pengurus" | "warga" | undefined (publik). perm: salah satu izin cukup. */
 const KEUANGAN_BACA = ["keuangan.lihat", "transaksi.catat", "transaksi.ubah", "keuangan.atur"];
 const ROUTES = [
   { path: "/", page: "home", layout: "publik" },
@@ -124,7 +130,7 @@ function parseQuery() {
   return Object.fromEntries(new URLSearchParams(q));
 }
 
-// Satpam Akses 
+/* --------------------------- PENJAGA AKSES ---------------------------- */
 function routeAllowed(route) {
   if (!route.access) return true;
   if (route.access === "warga") return Auth.isWarga();
@@ -133,6 +139,7 @@ function routeAllowed(route) {
   return !route.perm || Auth.can(...route.perm);
 }
 
+/* Mengembalikan { redirect, message } bila akses tidak diizinkan. */
 function guard(route) {
   if (!route.access) return {};
   if (!Auth.isLoggedIn()) return { redirect: "/", message: "Silakan masuk terlebih dahulu.", openLogin: route.access === "warga" ? "warga" : "admin" };
@@ -147,6 +154,7 @@ function guard(route) {
   return {};
 }
 
+/* ------------------------------ LAYOUT -------------------------------- */
 function navLink(to, label) { return '<button data-action="go" data-to="' + to + '">' + label + "</button>"; }
 
 function publicHeaderHTML() {
@@ -247,6 +255,7 @@ function closeNavs() {
   if (pn) pn.classList.remove("open");
 }
 
+/* ------------------------------ ROUTER -------------------------------- */
 let redirecting = false;
 async function onRoute() {
   const path = parseHash();
@@ -273,6 +282,7 @@ async function onRoute() {
   await App.reload();
 }
 
+/* Profil publik dimuat sekali untuk footer, logo, kontak, dan tautan peta. */
 async function loadProfil() {
   try {
     const res = await Api.get("/publik/profil");
@@ -287,7 +297,7 @@ async function loadProfil() {
   if (App.route && App.route.page === "tentang") App.redraw();
 }
 
-//login
+/* ------------------------------ LOGIN --------------------------------- */
 let loginRedirect = null;
 function openLogin(tab = "warga", redirect = null) {
   loginRedirect = redirect;
@@ -301,8 +311,8 @@ function openLogin(tab = "warga", redirect = null) {
     '<button type="button" role="tab" class="' + (tab === "warga" ? "active" : "") + '" data-action="login-tab" data-tab="warga">Warga</button>' +
     '<button type="button" role="tab" class="' + (tab === "admin" ? "active" : "") + '" data-action="login-tab" data-tab="admin">Admin RT</button></div>' +
     '<div class="form-error" role="alert" hidden></div>' +
-    '<div class="fld" data-field="login"><label class="field-label" for="lg_login">Email atau nomor telepon</label>' +
-    '<input id="lg_login" name="login" autocomplete="username" placeholder="Masukkan email / nomor HP" /><small class="fld-error"></small></div>' +
+    '<div class="fld" data-field="login"><label class="field-label" for="lg_login">Kode kavling, email, atau nomor telepon</label>' +
+    '<input id="lg_login" name="login" autocomplete="username" placeholder="Contoh: A01" /><small class="fld-error"></small></div>' +
     '<div class="fld" data-field="password"><label class="field-label" for="lg_pass">Kata sandi</label>' +
     '<div class="input-with-icon"><input id="lg_pass" name="password" type="password" autocomplete="current-password" placeholder="••••••••" />' +
     '<button type="button" class="eye-btn" data-action="login-toggle-pass" aria-label="Tampilkan kata sandi">' + icon("eye", 18) + "</button></div><small class=\"fld-error\"></small></div>" +
@@ -365,6 +375,7 @@ Api.onUnauthorized = () => {
   if (parseHash() === "/") onRoute(); else location.hash = "#/";
 };
 
+/* ------------------------ AKSI GLOBAL & EVENT ------------------------- */
 Actions.go = (el) => App.go(el.dataset.to || "/");
 Actions["login-open"] = () => openLogin("warga");
 Actions["login-tab"] = (el) => syncLoginTab(el.dataset.tab);
@@ -410,9 +421,10 @@ document.addEventListener("input", (e) => {
   if (el && Actions[el.dataset.input]) Actions[el.dataset.input](el, e);
 });
 
-// hero bbanner geser.
+/* Hero banner beranda bergeser otomatis tiap 5 detik. */
 setInterval(() => { if (App.route && App.route.page === "home" && !Modal.isOpen() && typeof setHeroSlide === "function") setHeroSlide(App.heroSlide + 1); }, 5000);
 
+/* -------------------------------- INIT -------------------------------- */
 window.addEventListener("hashchange", onRoute);
 (async function init() {
   await Auth.restore();
