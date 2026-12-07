@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\Admin\AuditController;
 use App\Http\Controllers\Api\V1\Admin\BeritaController as AdminBeritaController;
 use App\Http\Controllers\Api\V1\Admin\FasilitasController as AdminFasilitasController;
 use App\Http\Controllers\Api\V1\Admin\KategoriTransaksiController;
+use App\Http\Controllers\Api\V1\Admin\PengaduanController as AdminPengaduanController;
 use App\Http\Controllers\Api\V1\Admin\PengaturanController;
 use App\Http\Controllers\Api\V1\Admin\PenggunaController;
 use App\Http\Controllers\Api\V1\Admin\PengumumanController as AdminPengumumanController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\Api\V1\Publik\PengumumanController as PublikPengumumanC
 use App\Http\Controllers\Api\V1\Publik\ProfilController;
 use App\Http\Controllers\Api\V1\Warga\AgendaController as WargaAgendaController;
 use App\Http\Controllers\Api\V1\Warga\KeuanganController as WargaKeuanganController;
+use App\Http\Controllers\Api\V1\Warga\PengaduanController as WargaPengaduanController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -79,6 +81,10 @@ Route::prefix('v1')->group(function () {
         });
 
         Route::prefix('warga')->middleware('peran:warga')->group(function () {
+            Route::get('pengaduan', [WargaPengaduanController::class, 'index']);
+            Route::post('pengaduan', [WargaPengaduanController::class, 'store']);
+            Route::get('pengaduan/{id}', [WargaPengaduanController::class, 'show'])->whereNumber('id');
+
             Route::get('agenda', [WargaAgendaController::class, 'index']);
             Route::get('agenda/{id}', [WargaAgendaController::class, 'show'])->whereNumber('id');
             Route::get('keuangan/transaksi', [WargaKeuanganController::class, 'index']);
@@ -106,6 +112,12 @@ Route::prefix('v1')->group(function () {
                 Route::post('pengaturan/media', [PengaturanController::class, 'media']);
                 Route::apiResource('fasilitas', AdminFasilitasController::class)->parameters(['fasilitas' => 'id']);
                 Route::apiResource('pengurus', PengurusController::class)->parameters(['pengurus' => 'id']);
+            });
+
+            Route::middleware('izin:pengaduan.kelola')->group(function () {
+                Route::get('pengaduan', [AdminPengaduanController::class, 'index']);
+                Route::get('pengaduan/{id}', [AdminPengaduanController::class, 'show']);
+                Route::put('pengaduan/{id}', [AdminPengaduanController::class, 'update']);
             });
 
             Route::middleware('izin:pengguna.kelola')->group(function () {
