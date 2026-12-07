@@ -1,6 +1,3 @@
-/* =========================================================================
-   Sesi pengguna, validasi login, dan pemisahan akses warga / pengurus.
-   ========================================================================= */
 "use strict";
 
 const Auth = {
@@ -33,11 +30,11 @@ const Auth = {
   /* Validasi sisi klien sebelum permintaan dikirim. */
   validateLogin({ login, password }) {
     const errors = {};
-    if (!login) errors.login = "Kode kavling, email, atau nomor HP wajib diisi.";
+    if (!login) errors.login = "Email atau nomor HP wajib diisi.";
     else if (login.includes("@")) {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(login)) errors.login = "Format email tidak valid.";
-    } else if (!/^[0-9+]{8,16}$/.test(login) && !/^(?:SPR\s*)?[A-Za-z][\s-]*\d+[A-Za-z]?$/.test(login)) {
-      errors.login = "Masukkan kode kavling atau nomor HP yang valid.";
+    } else if (!/^[0-9+]{8,16}$/.test(login)) {
+      errors.login = "Nomor HP hanya berisi angka (8–16 digit).";
     }
     if (!password) errors.password = "Kata sandi wajib diisi.";
     else if (password.length < 8) errors.password = "Kata sandi minimal 8 karakter.";
