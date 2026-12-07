@@ -102,3 +102,19 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait — `ProfilService`, `Setting`, `Facility`, `BoardMember`, controller konten, rute API, migrasi, dan `ProfilKontenTest`.
 - Bantuan AI dan pemakaian — Mengadaptasi modul terkait dari Web-RT di branch `feat/6-profil-fasilitas`. Menambahkan penyaringan data publik, pratinjau foto draf bertanda tangan, validasi media, serta panduan pengisian kontak, peta, dan prosedur di README.
 - Verifikasi — PHPUnit pada basis main GitHub yang tersedia lulus dengan 27 tes dan 354 asersi, termasuk izin, publikasi dan penarikan konten/foto, demografi, serta validasi dan penggantian logo.
+
+
+### 2026-12-07 · Luqman · #14 · Codex
+
+- Inti permintaan — Petakan alur pengaduan warga dan tanggapan pengurus sebelum implementasi.
+- Kode terkait — Migrasi `complaints`, `Complaint`, `ComplaintResource`, controller warga dan admin, serta `routes/api.php`.
+- Bantuan AI dan pemakaian — Meninjau pembatasan kepemilikan, izin petugas, dan format tanggapan dari Web-RT. Menyusun skenario uji untuk dua akun warga dan petugas.
+- Verifikasi — Izin `pengaduan.kelola` dan konfigurasi kategori sudah tersedia. Endpoint pengaduan belum terpasang di checkout lokal. Tes belum dijalankan.
+
+
+### 2026-12-07 · Luqman · #14 · Codex
+
+- Inti permintaan — Implementasikan alur pengaduan warga dan tanggapan pengurus.
+- Kode terkait — Migrasi `complaints`, `Complaint`, `ComplaintResource`, controller pengaduan warga dan admin, rute API, dan `PengaduanTest`.
+- Bantuan AI dan pemakaian — Mengadaptasi modul dari Web-RT di branch `feat/14-pengaduan-warga`. Menautkan pelapor ke akun aktif, membatasi daftar dan detail berdasarkan pelapor, serta menyimpan status dan tanggapan petugas berizin dalam transaksi.
+- Verifikasi — PHPUnit lulus dengan 29 tes dan 403 asersi. Tes baru mencakup tanggapan terbaru, batas akses antarwarga, izin petugas, dan validasi payload. Daftar route menampilkan enam endpoint pengaduan.
