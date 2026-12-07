@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\V1\Publik\KeuanganController as PublikKeuanganContr
 use App\Http\Controllers\Api\V1\Publik\PengumumanController as PublikPengumumanController;
 use App\Http\Controllers\Api\V1\Publik\ProfilController;
 use App\Http\Controllers\Api\V1\Warga\AgendaController as WargaAgendaController;
+use App\Http\Controllers\Api\V1\Warga\BerandaController;
 use App\Http\Controllers\Api\V1\Warga\KeuanganController as WargaKeuanganController;
 use App\Http\Controllers\Api\V1\Warga\PengaduanController as WargaPengaduanController;
 use Illuminate\Support\Facades\Route;
@@ -81,6 +82,8 @@ Route::prefix('v1')->group(function () {
         });
 
         Route::prefix('warga')->middleware('peran:warga')->group(function () {
+            Route::get('beranda', [BerandaController::class, 'index']);
+            Route::get('iuran/ringkasan', [BerandaController::class, 'iuran']);
             Route::get('pengaduan', [WargaPengaduanController::class, 'index']);
             Route::post('pengaduan', [WargaPengaduanController::class, 'store']);
             Route::get('pengaduan/{id}', [WargaPengaduanController::class, 'show'])->whereNumber('id');
