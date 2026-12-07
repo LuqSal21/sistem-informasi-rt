@@ -15,13 +15,12 @@
     rowActions: (r, w) => (w ? iconBtn("pengguna-reset", "key", "Atur ulang kata sandi", 'data-id="' + r.id + '"') : ""),
     fields: (mode, row, ctx) => [
       { name: "nama", label: "Nama lengkap", required: true, max: 150 },
-      { name: "email", label: "Email (wajib untuk pengurus)", type: "email", max: 150 },
+      { name: "email", label: "Email", type: "email", required: true, max: 150 },
       { name: "telepon", label: "Nomor telepon / HP", max: 16, pattern: "^[0-9+]{8,16}$", patternMsg: "Hanya angka (8–16 digit).", help: "Dapat dipakai untuk login." },
       { name: "peran", label: "Peran", type: "select", required: true, blank: "Pilih peran", options: ctx.opsi.peran.map((p) => ({ value: p.kode, label: p.label })), help: "Warga hanya mengakses area warga; peran lain hanya area pengurus." },
       { name: "izin_tambahan", label: "Izin tambahan (khusus pengurus)", type: "checkgroup", options: ctx.opsi.izin.map((i) => ({ value: i.kode, label: i.label })), help: "Izin dasar mengikuti peran (config/rt.php). Tambahkan izin lain bila diperlukan." },
       ...(mode === "create" ? [{ name: "password", label: "Kata sandi awal", type: "password", required: true, minLength: 8, max: 255, help: "Minimal 8 karakter. Sampaikan ke pemilik akun secara langsung." }] : []),
       { name: "aktif", label: "Akun aktif", type: "checkbox", value: true },
-      { name: "property_id", label: "Rumah/kavling (wajib untuk warga)", type: "select", blank: "Pilih rumah/kavling", options: (ctx.opsi.properti || []).map((p) => ({ value: p.id, label: p.code })), hidden: !Auth.modul.properti },
     ],
   });
   Actions["pengguna-reset"] = (el) => {

@@ -17,12 +17,6 @@
             metricCard("chart", "Total Pemasukan", rupiah(k.total_pemasukan), "seluruh periode", 1) + metricCard("receipt", "Total Pengeluaran", rupiah(k.total_pengeluaran), "seluruh periode", 2) + "</div>"
           : '<section class="panel">' + emptyInline("chart", k.pesan, "Catat transaksi pertama melalui menu Transaksi Kas.") + "</section>") + "</section>");
       }
-      if (d.iuran) {
-        const i = d.iuran;
-        blocks.push('<section class="dash-block"><h3 class="dash-title">Iuran Periode ' + bulanPanjang(i.periode) + " " + link("/admin/iuran", "Kelola →") + '</h3><div class="metric-grid">' +
-          metricCard("receipt", "Jumlah Tagihan", i.jumlah_tagihan, "periode ini", 0) + metricCard("check", "Lunas", i.lunas, "terverifikasi", 1) + metricCard("clock", "Menunggak", i.menunggak, "lewat tenggat", 2) +
-          metricCard("shield", "Menunggu Verifikasi", i.pembayaran_menunggu_verifikasi, "laporan pembayaran", 3) + "</div></section>");
-      }
       if (d.pengaduan) {
         const p = d.pengaduan.per_status || {};
         blocks.push('<section class="dash-block"><h3 class="dash-title">Pengaduan Warga ' + link("/admin/pengaduan", "Kelola →") + '</h3><div class="metric-grid">' +
