@@ -150,3 +150,19 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait — `Publik/BerandaController.php`, `routes/api.php`, `routes/web.php`, `public/index.html`, skrip publik, dan `BerandaPublikTest`.
 - Bantuan AI dan pemakaian — Mengadaptasi API beranda Web-RT, menyelesaikan konflik pemuatan script, menyajikan beranda di rute utama, dan memakai layout banner tanpa foto bawaan sampai gambar resmi diunggah.
 - Verifikasi — PHPUnit lulus 33 tes dan 452 asersi. Uji DOM dengan respons API simulasi lulus pada lima halaman, termasuk filter bulan, grafik, keadaan kosong, detail pengumuman, dan tautan lokasi.
+
+
+### 2026-12-07 · Luqman · #17 · Codex
+
+- Inti permintaan — Periksa kriteria ringkasan publik, beranda warga, dan dashboard pengurus.
+- Kode terkait — `Publik/BerandaController`, `Warga/BerandaController`, `Admin/DashboardController`, dan tes fitur masing-masing.
+- Bantuan AI dan pemakaian — Mencocokkan endpoint dan batas akses dengan checklist issue serta memeriksa dependensi verifikasi iuran #12.
+- Verifikasi — Empat tes ringkasan lulus dengan 45 asersi setelah menyediakan APP_KEY khusus proses tes.
+
+
+### 2026-12-07 · Luqman · #17 · Codex
+
+- Inti permintaan — Lengkapi statistik opsional dashboard sesuai izin dan flag modul.
+- Kode terkait — `Admin/DashboardController`, `Property`, dan `DashboardPengurusTest`.
+- Bantuan AI dan pemakaian — Mengadaptasi hitungan properti dari Web-RT dengan syarat `rt.modul.properti` dan izin `properti.kelola`. Statistik dashboard data warga dan iuran menunggu kesiapan modul sumber.
+- Verifikasi — PHPUnit lulus 34 tes dan 460 asersi. Tes baru mencakup flag nonaktif, akun berizin, dan akun tanpa izin properti. Pint lulus.
