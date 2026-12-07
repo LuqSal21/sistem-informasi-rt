@@ -39,14 +39,20 @@
   };
   Actions["pg-search"] = debounce((el) => { pgState.q = el.value.trim(); App.region("pg-list", pgListHTML(App.data.data)); }, 250);
   Actions["pg-status"] = (el) => { pgState.status = el.value; App.region("pg-list", pgListHTML(App.data.data)); };
-  Actions["pg-detail"] = (el) => {
-    const c = App.data.data.find((x) => String(x.id) === el.dataset.id);
-    Modal.open(Modal.head("PENGADUAN • " + c.kategori.toUpperCase(), c.subjek) +
-      '<div class="facility-form"><div class="pg-status-row">' + statusBadge("complaint", c.status) + "<small>Dikirim " + fmtWaktu(c.dibuat_pada) + "</small></div>" +
-      '<div class="pg-text">' + paragraphs(c.isi) + "</div>" +
-      (c.tanggapan ? '<div class="pg-response"><strong>Tanggapan pengurus' + (c.ditanggapi_oleh ? " (" + esc(c.ditanggapi_oleh) + ")" : "") + "</strong>" + paragraphs(c.tanggapan) + "<small>" + fmtWaktu(c.ditanggapi_pada) + "</small></div>"
-        : '<div class="pg-response empty"><strong>Belum ada tanggapan</strong><p>Pengurus akan segera meninjau laporan Anda.</p></div>') + "</div>" +
-      '<div class="modal-actions"><button class="btn btn-white" data-action="modal-close">Tutup</button></div>', "facility-modal");
+  Actions["pg-detail"] = async (el) => {
+    const route = App.route;
+    try {
+      const { data: c } = await Api.get("/warga/pengaduan/" + encodeURIComponent(el.dataset.id));
+      if (App.route !== route) return;
+      Modal.open(Modal.head("PENGADUAN • " + c.kategori.toUpperCase(), c.subjek) +
+        '<div class="facility-form"><div class="pg-status-row">' + statusBadge("complaint", c.status) + "<small>Dikirim " + fmtWaktu(c.dibuat_pada) + "</small></div>" +
+        '<div class="pg-text">' + paragraphs(c.isi) + "</div>" +
+        (c.tanggapan ? '<div class="pg-response"><strong>Tanggapan pengurus' + (c.ditanggapi_oleh ? " (" + esc(c.ditanggapi_oleh) + ")" : "") + "</strong>" + paragraphs(c.tanggapan) + "<small>" + fmtWaktu(c.ditanggapi_pada) + "</small></div>"
+          : '<div class="pg-response empty"><strong>Belum ada tanggapan</strong><p>Pengurus akan segera meninjau laporan Anda.</p></div>') + "</div>" +
+        '<div class="modal-actions"><button class="btn btn-white" data-action="modal-close">Tutup</button></div>', "facility-modal");
+    } catch (error) {
+      if (App.route === route) toastError(error, "Pengaduan tidak dapat dibuka");
+    }
   };
   const pgFields = (kategori) => [
     { name: "subjek", label: "Judul pengaduan", required: true, max: 200, placeholder: "Contoh: Lampu jalan tidak menyala" },
