@@ -124,7 +124,7 @@ function parseQuery() {
   return Object.fromEntries(new URLSearchParams(q));
 }
 
-// Satpam Akses 
+// Satpam Akses
 function routeAllowed(route) {
   if (!route.access) return true;
   if (route.access === "warga") return Auth.isWarga();
