@@ -1,0 +1,47 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Complaint;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+class DashboardPengurusTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_dashboard_mengembalikan_ringkasan_sesuai_izin(): void
+    {
+        $dashboard = '/api/v1/admin/dashboard';
+        $this->getJson($dashboard)->assertUnauthorized();
+
+        $warga = User::factory()->create(['role' => 'warga']);
+        Complaint::create([
+            'user_id' => $warga->id, 'category' => 'fasilitas',
+            'subject' => 'Lampu padam', 'content' => 'Bukti pengaduan privat.',
+        ]);
+        Sanctum::actingAs($warga);
+        $this->getJson($dashboard)->assertForbidden();
+
+        Sanctum::actingAs(User::factory()->create([
+            'role' => 'petugas', 'extra_permissions' => ['agenda.kelola'],
+        ]));
+        $this->getJson($dashboard)->assertOk()
+            ->assertExactJson(['data' => ['konten' => ['agenda_mendatang' => 0]]]);
+        $this->getJson('/api/v1/admin/pengguna')->assertForbidden();
+        $this->getJson('/api/v1/admin/audit')->assertForbidden();
+
+        Sanctum::actingAs(User::factory()->create(['role' => 'ketua_rt']));
+        $this->getJson($dashboard)->assertOk()
+            ->assertJsonPath('data.data.akun_warga', 1)
+            ->assertJsonPath('data.pengaduan.per_status.submitted', 1)
+            ->assertJsonPath('data.pengaduan.terbaru.0.subjek', 'Lampu padam')
+            ->assertJsonMissingPath('data.pengaduan.terbaru.0.isi')
+            ->assertJsonMissingPath('data.pengaduan.terbaru.0.pelapor.telepon')
+            ->assertJsonPath('data.keuangan.tersedia', false);
+        $this->getJson('/api/v1/admin/pengguna')->assertOk();
+        $this->getJson('/api/v1/admin/audit')->assertOk();
+    }
+}

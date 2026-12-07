@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\Admin\AgendaController as AdminAgendaController;
 use App\Http\Controllers\Api\V1\Admin\AuditController;
 use App\Http\Controllers\Api\V1\Admin\BeritaController as AdminBeritaController;
+use App\Http\Controllers\Api\V1\Admin\DashboardController;
 use App\Http\Controllers\Api\V1\Admin\FasilitasController as AdminFasilitasController;
 use App\Http\Controllers\Api\V1\Admin\KategoriTransaksiController;
 use App\Http\Controllers\Api\V1\Admin\PengaduanController as AdminPengaduanController;
@@ -95,6 +96,7 @@ Route::prefix('v1')->group(function () {
         });
 
         Route::prefix('admin')->where(['id' => '[0-9]+'])->middleware('peran:pengurus')->group(function () {
+            Route::get('dashboard', [DashboardController::class, 'index']);
             Route::apiResource('agenda', AdminAgendaController::class)
                 ->parameters(['agenda' => 'id'])
                 ->middleware('izin:agenda.kelola');
