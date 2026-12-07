@@ -142,3 +142,11 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait — `DashboardController`, rute API admin, `dashboard.js`, `pengguna.js`, `audit.js`, dan `DashboardPengurusTest`.
 - Bantuan AI dan pemakaian — Mengadaptasi ringkasan Web-RT dengan izin per kartu, menyesuaikan email wajib, serta menyelaraskan login dan daftar modul dengan API yang tersedia.
 - Verifikasi — PHPUnit lulus 31 tes dan 433 asersi. Uji DOM dengan respons simulasi lulus untuk dashboard sesuai izin, menu pengguna dan audit, dan validasi login. Pint dan cek sintaks skrip lulus.
+
+
+### 2026-12-07 · Luqman · #18 · Codex
+
+- Inti permintaan — Selesaikan integrasi lima halaman publik pada PR #39.
+- Kode terkait — `Publik/BerandaController.php`, `routes/api.php`, `routes/web.php`, `public/index.html`, skrip publik, dan `BerandaPublikTest`.
+- Bantuan AI dan pemakaian — Mengadaptasi API beranda Web-RT, menyelesaikan konflik pemuatan script, menyajikan beranda di rute utama, dan memakai layout banner tanpa foto bawaan sampai gambar resmi diunggah.
+- Verifikasi — PHPUnit lulus 33 tes dan 452 asersi. Uji DOM dengan respons API simulasi lulus pada lima halaman, termasuk filter bulan, grafik, keadaan kosong, detail pengumuman, dan tautan lokasi.

@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\Admin\PengurusController;
 use App\Http\Controllers\Api\V1\Admin\SaldoAwalController;
 use App\Http\Controllers\Api\V1\Admin\TransaksiController;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
+use App\Http\Controllers\Api\V1\Publik\BerandaController as PublikBerandaController;
 use App\Http\Controllers\Api\V1\Publik\BeritaController as PublikBeritaController;
 use App\Http\Controllers\Api\V1\Publik\FasilitasController as PublikFasilitasController;
 use App\Http\Controllers\Api\V1\Publik\FotoKontenController;
@@ -30,6 +31,7 @@ Route::prefix('v1')->group(function () {
     Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:6,1');
 
     Route::prefix('publik')->name('publik.')->group(function () {
+        Route::get('beranda', [PublikBerandaController::class, 'index'])->name('beranda.index');
         Route::get('profil', [ProfilController::class, 'show'])->name('profil.show');
         Route::get('fasilitas', [PublikFasilitasController::class, 'index'])->name('fasilitas.index');
         Route::get('foto/{jenis}/{id}', FotoKontenController::class)

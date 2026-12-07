@@ -44,7 +44,7 @@ Kerangka aplikasi Laravel untuk Sistem Informasi RT. Skema awal menyediakan akun
    php artisan serve
    ```
 
-   `/` menampilkan status aplikasi dan `/up` adalah health check Laravel. Gunakan `php artisan route:list --path=api -v` untuk melihat endpoint API dan middleware-nya.
+   `/` membuka beranda publik dan `/up` adalah health check Laravel. Permintaan JSON ke `/` tetap menampilkan status aplikasi. Gunakan `php artisan route:list --path=api -v` untuk melihat endpoint API dan middleware-nya.
 
 ## Login dan hak akses
 
