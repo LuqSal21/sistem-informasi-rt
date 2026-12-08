@@ -43,7 +43,7 @@ class IuranTagihanController extends Controller
         $filter = $request->validate([
             'periode' => ['nullable', 'date_format:Y-m'],
         ]);
-        $tagihan = Due::with(['property', 'user', 'rule', 'payments'])
+        $tagihan = Due::with(['property', 'user', 'rule', 'payments.submitter'])
             ->when($filter['periode'] ?? null, fn ($query, $period) => $query->where('period', $period))
             ->orderByDesc('period')
             ->orderBy('property_id')
