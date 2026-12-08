@@ -78,3 +78,9 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait — Migrasi tarif/riwayat properti dan kunci unik tagihan, model `Property`/`Due`/`DueRule`, `IuranService`, API aturan/tagihan warga dan admin, `IuranBillingTest`, serta catatan keputusan Issue #10.
 - Bantuan AI dan pemakaian — Mengadaptasi pola yang relevan dari Web-RT tanpa mengubahnya; menambahkan tarif berbasis riwayat properti, API penerbitan idempoten per properti-periode, status tagihan dari pembayaran terverifikasi, dan pengecualian kos nonkelipatan 10. Pengurus memilih akun aktif yang terhubung sebagai penanggung jawab.
 - Verifikasi — PHP 8.3.37: seluruh suite lulus (28 tes, 327 assertion), Pint lulus, route iuran terdaftar, dan `git diff --check` lulus.
+
+### 2026-12-08 · Safia · #12 · Copilot SDK in VS Code
+- Inti permintaan — Mengimplementasikan laporan, pencatatan, verifikasi, dan penolakan pembayaran iuran parsial dengan bukti privat serta pencatatan pemasukan kas opsional.
+- Kode terkait — `IuranService`, `DuePayment`, resource pembayaran/tagihan, controller dan route iuran warga/pengurus, `IuranPaymentTest`, `README.md`, dan catatan keputusan Issue #10.
+- Bantuan AI dan pemakaian — Mengimplementasikan alur pada branch `feat/12-verifikasi-pembayaran-iuran`: hanya pembayaran terverifikasi mengurangi sisa, tunai manual menunggu rekonsiliasi, transfer warga wajib bukti privat, dan transaksi kas opsional memakai kategori pemasukan serta tanggal pembayaran. Menambahkan tes fitur dan memperbarui dokumentasi.
+- Verifikasi — Dengan PHP 8.3.37 eksplisit, `artisan test --filter=IuranPaymentTest` lulus (9 tes, 77 assertion) dan Pint `--test` lulus. Tes kini mengautentikasi bendahara untuk aksi verifikasi admin dan memeriksa tanggal transaksi melalui cast `date` model, bukan format mentah SQLite.

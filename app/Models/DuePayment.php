@@ -10,11 +10,19 @@ class DuePayment extends Model
 {
     use Auditable;
 
+    protected array $auditAbaikan = ['proof_path'];
+
     public const PENDING = 'pending';
 
     public const VERIFIED = 'verified';
 
     public const REJECTED = 'rejected';
+
+    public const STATUS_LABEL = [
+        self::PENDING => 'Menunggu verifikasi',
+        self::VERIFIED => 'Terverifikasi',
+        self::REJECTED => 'Ditolak',
+    ];
 
     protected $fillable = [
         'due_id',
@@ -49,5 +57,10 @@ class DuePayment extends Model
     public function submitter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'submitted_by');
+    }
+
+    public function verifier(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verified_by');
     }
 }

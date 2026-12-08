@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\Admin\AgendaController as AdminAgendaController;
 use App\Http\Controllers\Api\V1\Admin\AuditController;
 use App\Http\Controllers\Api\V1\Admin\BeritaController as AdminBeritaController;
 use App\Http\Controllers\Api\V1\Admin\IuranAturanController;
+use App\Http\Controllers\Api\V1\Admin\IuranPembayaranController;
 use App\Http\Controllers\Api\V1\Admin\IuranTagihanController;
 use App\Http\Controllers\Api\V1\Admin\KategoriTransaksiController;
 use App\Http\Controllers\Api\V1\Admin\PenggunaController;
@@ -74,6 +75,7 @@ Route::prefix('v1')->group(function () {
             Route::get('agenda', [WargaAgendaController::class, 'index']);
             Route::get('agenda/{id}', [WargaAgendaController::class, 'show'])->whereNumber('id');
             Route::get('iuran', [WargaIuranController::class, 'index']);
+            Route::post('iuran/{id}/pembayaran', [WargaIuranController::class, 'lapor'])->whereNumber('id');
             Route::get('keuangan/transaksi', [WargaKeuanganController::class, 'index']);
             Route::get('keuangan/kategori', [WargaKeuanganController::class, 'kategori']);
         });
@@ -88,6 +90,14 @@ Route::prefix('v1')->group(function () {
                 Route::get('tagihan/opsi', [IuranTagihanController::class, 'opsi']);
                 Route::get('tagihan', [IuranTagihanController::class, 'index']);
                 Route::post('tagihan', [IuranTagihanController::class, 'store']);
+
+                Route::get('pembayaran', [IuranPembayaranController::class, 'index']);
+                Route::post('tagihan/{id}/pembayaran', [IuranPembayaranController::class, 'store'])->whereNumber('id');
+                Route::post('pembayaran/{id}/verifikasi', [IuranPembayaranController::class, 'verifikasi'])->whereNumber('id');
+                Route::post('pembayaran/{id}/tolak', [IuranPembayaranController::class, 'tolak'])->whereNumber('id');
+                Route::get('pembayaran/{id}/bukti', [IuranPembayaranController::class, 'bukti'])
+                    ->whereNumber('id')
+                    ->name('iuran.pembayaran.bukti');
             });
 
             Route::apiResource('agenda', AdminAgendaController::class)
