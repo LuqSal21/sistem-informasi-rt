@@ -174,3 +174,10 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait — `public/index.html`, `public/js/config.js`, dan modul pengaduan warga dan admin.
 - Bantuan AI dan pemakaian — Menghapus pemuatan skrip ganda, mempertahankan kebijakan banner, dan memuat detail terbaru melalui endpoint sesuai peran.
 - Verifikasi — PHPUnit lulus 34 tes dan 460 asersi. Uji DOM dengan simulasi API lulus untuk kirim laporan, validasi, penanganan 422, tanggapan, dan detail terbaru.
+
+### 2026-12-08 · Umum · Codex
+
+- Inti permintaan — Periksa beranda yang kosong saat URL demo dibuka langsung.
+- Kode terkait — `public/js/app.js` dan urutan skrip di `public/index.html`.
+- Bantuan AI dan pemakaian — Menunda inisialisasi rute hingga DOMContentLoaded agar modul halaman sudah terdaftar.
+- Verifikasi — Pemeriksaan sintaks Node dan simulasi inisialisasi rute lulus. Deploy publik belum diuji.

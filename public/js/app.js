@@ -414,8 +414,8 @@ document.addEventListener("input", (e) => {
 setInterval(() => { if (App.route && App.route.page === "home" && !Modal.isOpen() && typeof setHeroSlide === "function") setHeroSlide(App.heroSlide + 1); }, 5000);
 
 window.addEventListener("hashchange", onRoute);
-(async function init() {
+document.addEventListener("DOMContentLoaded", async () => {
   await Auth.restore();
   loadProfil();
   await onRoute();
-})();
+}, { once: true });
