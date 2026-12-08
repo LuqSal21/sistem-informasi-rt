@@ -17,6 +17,12 @@ Catatan tidak memuat data individu. Issue #10 berfokus pada dokumentasi dan vali
 
 Tarif ditentukan dari kondisi/jenis properti dan, untuk kos, jumlah kamar tersedia. Ini menetapkan dasar tarif, tetapi belum menetapkan akun atau pihak yang menjadi penanggung jawab tagihan pada sistem.
 
+## Keputusan implementasi Issue #11 dari PIC
+
+Untuk cakupan implementasi Issue #11, Safia menetapkan bahwa unit kewajiban adalah properti dan identitas akun warga disimpan sebagai penanggung jawab tagihan. Satu kombinasi properti dan periode hanya boleh memiliki satu tagihan. Pengurus memilih secara eksplisit satu akun warga yang terhubung ke properti saat menerbitkan tagihan; sistem tidak memilih akun otomatis.
+
+Tanggal jatuh tempo dapat diisi manual saat tagihan dibuat atau dibiarkan kosong. Tagihan kos hanya diterbitkan otomatis bila jumlah kamar tersedia merupakan kelipatan 10; jumlah lain dilewati sampai aturan pembulatannya dikonfirmasi. Keputusan implementasi ini tidak mengubah catatan tarif dari wawancara dan tidak menyatakan bahwa aturan kos nonkelipatan telah disetujui.
+
 ### Pembayaran tunai
 
 1. Warga membayar kepada petugas penarik iuran keliling.
@@ -35,8 +41,8 @@ Alur ini membedakan pencatatan penerimaan tunai oleh petugas dari pemeriksaan da
 
 | Topik | Pertanyaan terbuka | Dampak sebelum fitur diaktifkan |
 | --- | --- | --- |
-| Kamar kos bukan kelipatan 10 | Bagaimana menghitung 1–9, 11–19, dan jumlah lain yang bukan kelipatan 10? Apakah sisa kamar dibulatkan, dihitung proporsional, atau memakai aturan lain? | Jangan menetapkan rumus tarif otomatis untuk jumlah kamar bukan kelipatan 10. |
-| Subjek tagihan dan penanggung jawab | Apakah kewajiban dicatat per rumah/properti, akun warga, atau KK? Jika tarif berbasis properti, akun siapa yang ditautkan sebagai penanggung jawab tagihan? | Skema saat ini mensyaratkan akun pada setiap tagihan; keputusan ini dapat mengubah relasi dan batas duplikasi. |
+| Kamar kos bukan kelipatan 10 | Bagaimana menghitung 1–9, 11–19, dan jumlah lain yang bukan kelipatan 10? Apakah sisa kamar dibulatkan, dihitung proporsional, atau memakai aturan lain? | Tetap jangan menerbitkan tagihan kos otomatis untuk jumlah kamar bukan kelipatan 10. |
+| Subjek tagihan dan penanggung jawab | Keputusan implementasi Issue #11 dari PIC: kewajiban per properti; pengurus memilih akun warga terkait sebagai penanggung jawab. | Skema duplikasi menggunakan properti dan periode; relasi akun tetap disimpan pada tagihan sebagai penanggung jawab. |
 | Tenggat bulanan | Kapan tagihan jatuh tempo, adakah masa tenggang, dan kapan dianggap menunggak? | `due_day` tersedia di model aturan, tetapi nilainya belum ditetapkan. |
 | Pembayaran parsial | Apakah pembayaran sebagian diterima? Jika ya, bagaimana saldo sisa dan status tagihan ditentukan? | Jangan menganggap dukungan teknis pembayaran berulang sebagai persetujuan bisnis. |
 | Pembayaran di muka | Apakah pembayaran boleh dialokasikan ke periode mendatang dan bagaimana alokasinya? | Pembayaran yang ada terkait ke satu tagihan; aturan alokasi belum ditetapkan. |
@@ -48,15 +54,16 @@ Alur ini membedakan pencatatan penerimaan tunai oleh petugas dari pemeriksaan da
 
 ## Dampak ke skema dan fitur tujuan
 
-Di repo tujuan sudah ada migrasi/model dasar iuran, tetapi belum ada service, controller, atau route API iuran. Karena itu, keputusan wawancara memberi dasar aturan bisnis, bukan bukti bahwa fitur sudah tersedia.
+Repo tujuan kini menyediakan API penerbitan dan pembacaan tagihan untuk Issue #11. Implementasi memakai keputusan tarif hasil wawancara dan keputusan unit properti dari PIC yang dicatat terpisah di atas; catatan ini bukan konfirmasi bahwa pertanyaan bisnis Issue #12 sudah diputuskan.
 
-- `DueRule` saat ini menyimpan satu nominal dan `due_day`; belum memodelkan kategori tarif properti, jumlah kamar tersedia, atau rumus kos.
-- `Due` mensyaratkan `user_id`, memiliki `property_id` opsional, menyimpan periode/nominal/tenggat, dan memiliki batas unik per akun, aturan, dan periode. `User` terhubung ke satu properti. Ini belum memutuskan apakah kewajiban harus dimiliki properti, akun, atau KK.
-- `Property` hanya memiliki status `occupied`/`vacant`; belum ada tipe kos maupun jumlah kamar tersedia. Belum ada tabel/relasi KK atau data penghuni di skema tujuan yang diperiksa.
+- `DueRule` menyimpan nominal rumah dihuni, rumah kosong, dan tarif per 10 kamar kos. Nominal tagihan disimpan sebagai snapshot pada `Due`.
+- `Due` tetap menyimpan `user_id` sebagai akun penanggung jawab, sementara batas unik penerbitan menggunakan `property_id + period`. Service hanya menerima akun warga aktif yang memang terhubung ke properti tersebut.
+- `Property` menyimpan `room_count` dan riwayat status/jumlah kamar per periode. `room_count` kosong menandai tarif rumah non-kos; jumlah kamar kos bukan kelipatan 10 atau data periode yang belum tersedia dilewati, tidak dibulatkan.
+- Route admin menyediakan pengelolaan aturan, opsi properti/akun, daftar dan penerbitan tagihan. Route warga hanya menampilkan tagihan properti akun tersebut dan memberi pesan bila belum tersedia. Status tagihan dihitung dari pembayaran terverifikasi.
 - `DuePayment` sudah memiliki metode, path bukti, status, pengirim, verifier, waktu verifikasi, dan tautan transaksi opsional. Struktur ini belum merepresentasikan secara khusus pencatatan buku/kartu, setoran tunai kolektif akhir bulan, atau rekonsiliasi setoran dengan catatan petugas.
 - Transaksi kas memiliki kategori dan tanggal transaksi. Kategori iuran serta tanggal pengakuan kas masih menunggu konfirmasi.
 
-Untuk Issue #11, keputusan tarif rumah kosong/dihuni, tarif dasar kos, dan periode bulanan dapat menjadi dasar aturan. Jangan mengaktifkan penerbitan otomatis untuk kos nonkelipatan 10 atau sebelum penanggung jawab tagihan dan tenggat diputuskan.
+Untuk Issue #11, route penerbitan tersedia setelah aturan dan akun penanggung jawab dipilih pengurus. Tenggat diisi manual atau dibiarkan kosong. Tagihan kos nonkelipatan 10 tidak diterbitkan sampai aturan pembulatan dikonfirmasi.
 
 Untuk Issue #12, alur tunai dan transfer di atas menjadi dasar proses pencatatan. Sebelum menetapkan status final/rekonsiliasi kas, konfirmasikan kapan pembayaran tunai dianggap terverifikasi, bukti transfer yang diperlukan, penanganan selisih, serta waktu pengakuan kas. Pembayaran parsial dan di muka tetap ditunda sampai disetujui.
 
@@ -68,9 +75,8 @@ Web-RT adalah sumber baca untuk melihat pola implementasi, bukan sumber keputusa
 - Aturan, tagihan, pembayaran, dan alurnya: `app/Models/DueRule.php`, `app/Models/Due.php`, `app/Models/DuePayment.php`, `app/Services/IuranService.php`, serta controller iuran admin dan warga.
 - Rekonsiliasi transaksi: migrasi kategori transaksi dan transaksi.
 
-## Langkah sebelum fitur diaktifkan
+## Langkah lanjutan
 
-1. Konfirmasi pertanyaan terbuka di atas kepada Pak RT dan perbarui catatan tanpa data individu.
-2. Turunkan aturan yang telah disetujui menjadi perubahan skema/API dan tes terfokus untuk Issue #11 dan #12.
-3. Pastikan perilaku yang belum diputuskan tidak diaktifkan sebagai default atau dipakai untuk penagihan nyata.
-4. Aktifkan route hanya setelah aturan terkait disetujui dan hasil tes diverifikasi.
+1. Konfirmasi pertanyaan yang masih terbuka kepada Pak RT dan perbarui catatan tanpa data individu.
+2. Implementasikan pencatatan/verifikasi pembayaran Issue #12 hanya setelah alur bukti, rekonsiliasi, dan waktu pengakuan kas diputuskan.
+3. Pertahankan kos nonkelipatan 10 dan perilaku pembayaran yang belum disetujui dalam keadaan tidak aktif.
