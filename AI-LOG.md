@@ -72,6 +72,8 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait — Dokumentasi `docs/validasi-dasar-iuran-issue-10.md`; model dan migrasi `DueRule`, `Due`, `DuePayment`, `Property`, `User`, dan transaksi sebagai dampak teknis yang ditinjau.
 - Bantuan AI dan pemakaian — Mencatat tarif dan alur tunai/transfer dari wawancara, mempertahankan pertanyaan terbuka tanpa mengasumsikan kebijakan, serta memetakan dampak ke skema dan fitur yang belum tersedia. Tidak mengubah source code, issue #7/#8, atau tindakan Git.
 - Verifikasi — `git diff --check` lulus; perubahan dibatasi pada dokumentasi dan AI-LOG, tanpa perubahan source code.
+
+### 2026-12-05 · Safia · #10 · Copilot SDK in VS Code
 - Inti permintaan — Mencatat status keputusan dasar penagihan iuran, dampak skema/API, dan batas aktivasi fitur tanpa menebak kewajiban warga.
 - Kode terkait — Catatan `docs/validasi-dasar-iuran-issue-10.md`, tautan di `README.md`, referensi `DueRule`, `Due`, `DuePayment`, `IuranService`, controller iuran dan migrasi relevan di `Web-RT`.
 - Bantuan AI dan pemakaian — Menulis catatan tanpa data individu dengan semua topik belum dikonfirmasi berstatus Ditunda; mendokumentasikan bahwa route API iuran belum tersedia. Tidak menyalin kode Web-RT atau mengaktifkan perilaku penagihan.
@@ -87,6 +89,12 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait : issues #9 (sesuaikan dengan nomor issue/path file komponen hero banner)
 - Bantuan AI : Menyusun struktur kode dan styling komponen Hero Banner beserta pengaturan tata letak (layout) dan tipografi
 - Verifikasi : Menguji tampilan Hero Banner secara lokal di browser pada ukuran layar desktop maupun mobile, serta menyesuaikan aset gambar dan teks agar sesuai dengan standar UI proyek.
+
+### 2026-12-06 · Safia · #11 · Copilot SDK in VS Code
+- Inti permintaan — Mengimplementasikan penerbitan tagihan iuran bulanan per properti dengan duplikasi, tarif kos, serta penanggung jawab akun yang eksplisit.
+- Kode terkait — Migrasi tarif/riwayat properti dan kunci unik tagihan, model `Property`/`Due`/`DueRule`, `IuranService`, API aturan/tagihan warga dan admin, `IuranBillingTest`, serta catatan keputusan Issue #10.
+- Bantuan AI dan pemakaian — Mengadaptasi pola yang relevan dari Web-RT tanpa mengubahnya; menambahkan tarif berbasis riwayat properti, API penerbitan idempoten per properti-periode, status tagihan dari pembayaran terverifikasi, dan pengecualian kos nonkelipatan 10. Pengurus memilih akun aktif yang terhubung sebagai penanggung jawab.
+- Verifikasi — PHP 8.3.37: seluruh suite lulus (28 tes, 327 assertion), Pint lulus, route iuran terdaftar, dan `git diff --check` lulus.
 
 ### 2026-12-07 · Luqman · #6 · Codex
 
@@ -167,13 +175,6 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Bantuan AI dan pemakaian — Mengadaptasi hitungan properti dari Web-RT dengan syarat `rt.modul.properti` dan izin `properti.kelola`. Statistik dashboard data warga dan iuran menunggu kesiapan modul sumber.
 - Verifikasi — PHPUnit lulus 34 tes dan 460 asersi. Tes baru mencakup flag nonaktif, akun berizin, dan akun tanpa izin properti. Pint lulus.
 
-
-### 2026-12-07 · Umum · #13 · Codex
-
-- Inti permintaan — Periksa dan perbaiki integrasi iuran pada PR #47.
-- Kode terkait — `public/js/config.js` dan `public/js/pages/warga/iuran.js`.
-- Bantuan AI dan pemakaian — Menjaga kebijakan banner, menghubungkan tombol lapor, dan menggunakan ringkasan baca-saja saat API iuran penuh belum tersedia. API tagihan dan verifikasi menunggu issue #11 dan #12.
-- Verifikasi — Uji DOM dengan simulasi API lulus untuk fallback 404, pembukaan form, serta nominal dan metode. Cek sintaks skrip dan 34 tes PHPUnit dengan 460 asersi lulus.
 
 ### 2026-12-07 · Umum · #15 · Codex
 

@@ -5,6 +5,8 @@ use App\Http\Controllers\Api\V1\Admin\AuditController;
 use App\Http\Controllers\Api\V1\Admin\BeritaController as AdminBeritaController;
 use App\Http\Controllers\Api\V1\Admin\DashboardController;
 use App\Http\Controllers\Api\V1\Admin\FasilitasController as AdminFasilitasController;
+use App\Http\Controllers\Api\V1\Admin\IuranAturanController;
+use App\Http\Controllers\Api\V1\Admin\IuranTagihanController;
 use App\Http\Controllers\Api\V1\Admin\KategoriTransaksiController;
 use App\Http\Controllers\Api\V1\Admin\PengaduanController as AdminPengaduanController;
 use App\Http\Controllers\Api\V1\Admin\PengaturanController;
@@ -23,6 +25,7 @@ use App\Http\Controllers\Api\V1\Publik\PengumumanController as PublikPengumumanC
 use App\Http\Controllers\Api\V1\Publik\ProfilController;
 use App\Http\Controllers\Api\V1\Warga\AgendaController as WargaAgendaController;
 use App\Http\Controllers\Api\V1\Warga\BerandaController;
+use App\Http\Controllers\Api\V1\Warga\IuranController as WargaIuranController;
 use App\Http\Controllers\Api\V1\Warga\KeuanganController as WargaKeuanganController;
 use App\Http\Controllers\Api\V1\Warga\PengaduanController as WargaPengaduanController;
 use Illuminate\Support\Facades\Route;
@@ -93,12 +96,25 @@ Route::prefix('v1')->group(function () {
 
             Route::get('agenda', [WargaAgendaController::class, 'index']);
             Route::get('agenda/{id}', [WargaAgendaController::class, 'show'])->whereNumber('id');
+            Route::get('iuran', [WargaIuranController::class, 'index']);
             Route::get('keuangan/transaksi', [WargaKeuanganController::class, 'index']);
             Route::get('keuangan/kategori', [WargaKeuanganController::class, 'kategori']);
         });
 
         Route::prefix('admin')->where(['id' => '[0-9]+'])->middleware('peran:pengurus')->group(function () {
             Route::get('dashboard', [DashboardController::class, 'index']);
+
+            Route::prefix('iuran')->middleware('izin:iuran.kelola')->group(function () {
+                Route::get('aturan', [IuranAturanController::class, 'index']);
+                Route::post('aturan', [IuranAturanController::class, 'store']);
+                Route::put('aturan/{id}', [IuranAturanController::class, 'update'])->whereNumber('id');
+                Route::delete('aturan/{id}', [IuranAturanController::class, 'destroy'])->whereNumber('id');
+
+                Route::get('tagihan/opsi', [IuranTagihanController::class, 'opsi']);
+                Route::get('tagihan', [IuranTagihanController::class, 'index']);
+                Route::post('tagihan', [IuranTagihanController::class, 'store']);
+            });
+
             Route::apiResource('agenda', AdminAgendaController::class)
                 ->parameters(['agenda' => 'id'])
                 ->middleware('izin:agenda.kelola');
