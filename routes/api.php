@@ -3,26 +3,43 @@
 use App\Http\Controllers\Api\V1\Admin\AgendaController as AdminAgendaController;
 use App\Http\Controllers\Api\V1\Admin\AuditController;
 use App\Http\Controllers\Api\V1\Admin\BeritaController as AdminBeritaController;
+use App\Http\Controllers\Api\V1\Admin\DashboardController;
+use App\Http\Controllers\Api\V1\Admin\FasilitasController as AdminFasilitasController;
 use App\Http\Controllers\Api\V1\Admin\IuranAturanController;
 use App\Http\Controllers\Api\V1\Admin\IuranTagihanController;
 use App\Http\Controllers\Api\V1\Admin\KategoriTransaksiController;
+use App\Http\Controllers\Api\V1\Admin\PengaduanController as AdminPengaduanController;
+use App\Http\Controllers\Api\V1\Admin\PengaturanController;
 use App\Http\Controllers\Api\V1\Admin\PenggunaController;
 use App\Http\Controllers\Api\V1\Admin\PengumumanController as AdminPengumumanController;
+use App\Http\Controllers\Api\V1\Admin\PengurusController;
 use App\Http\Controllers\Api\V1\Admin\SaldoAwalController;
 use App\Http\Controllers\Api\V1\Admin\TransaksiController;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
+use App\Http\Controllers\Api\V1\Publik\BerandaController as PublikBerandaController;
 use App\Http\Controllers\Api\V1\Publik\BeritaController as PublikBeritaController;
+use App\Http\Controllers\Api\V1\Publik\FasilitasController as PublikFasilitasController;
+use App\Http\Controllers\Api\V1\Publik\FotoKontenController;
 use App\Http\Controllers\Api\V1\Publik\KeuanganController as PublikKeuanganController;
 use App\Http\Controllers\Api\V1\Publik\PengumumanController as PublikPengumumanController;
+use App\Http\Controllers\Api\V1\Publik\ProfilController;
 use App\Http\Controllers\Api\V1\Warga\AgendaController as WargaAgendaController;
+use App\Http\Controllers\Api\V1\Warga\BerandaController;
 use App\Http\Controllers\Api\V1\Warga\IuranController as WargaIuranController;
 use App\Http\Controllers\Api\V1\Warga\KeuanganController as WargaKeuanganController;
+use App\Http\Controllers\Api\V1\Warga\PengaduanController as WargaPengaduanController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
     Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:6,1');
 
     Route::prefix('publik')->name('publik.')->group(function () {
+        Route::get('beranda', [PublikBerandaController::class, 'index'])->name('beranda.index');
+        Route::get('profil', [ProfilController::class, 'show'])->name('profil.show');
+        Route::get('fasilitas', [PublikFasilitasController::class, 'index'])->name('fasilitas.index');
+        Route::get('foto/{jenis}/{id}', FotoKontenController::class)
+            ->whereIn('jenis', ['fasilitas', 'pengurus'])->whereNumber('id')->name('foto-konten');
+
         Route::get('berita', [PublikBeritaController::class, 'index'])->name('berita.index');
         Route::get('berita/{slug}', [PublikBeritaController::class, 'show'])->name('berita.show');
         Route::get('berita/{slug}/sampul', [PublikBeritaController::class, 'sampul'])->name('berita.sampul');
@@ -71,6 +88,12 @@ Route::prefix('v1')->group(function () {
         });
 
         Route::prefix('warga')->middleware('peran:warga')->group(function () {
+            Route::get('beranda', [BerandaController::class, 'index']);
+            Route::get('iuran/ringkasan', [BerandaController::class, 'iuran']);
+            Route::get('pengaduan', [WargaPengaduanController::class, 'index']);
+            Route::post('pengaduan', [WargaPengaduanController::class, 'store']);
+            Route::get('pengaduan/{id}', [WargaPengaduanController::class, 'show'])->whereNumber('id');
+
             Route::get('agenda', [WargaAgendaController::class, 'index']);
             Route::get('agenda/{id}', [WargaAgendaController::class, 'show'])->whereNumber('id');
             Route::get('iuran', [WargaIuranController::class, 'index']);
@@ -79,6 +102,8 @@ Route::prefix('v1')->group(function () {
         });
 
         Route::prefix('admin')->where(['id' => '[0-9]+'])->middleware('peran:pengurus')->group(function () {
+            Route::get('dashboard', [DashboardController::class, 'index']);
+
             Route::prefix('iuran')->middleware('izin:iuran.kelola')->group(function () {
                 Route::get('aturan', [IuranAturanController::class, 'index']);
                 Route::post('aturan', [IuranAturanController::class, 'store']);
@@ -102,6 +127,20 @@ Route::prefix('v1')->group(function () {
             Route::middleware('izin:pengumuman.kelola')->group(function () {
                 Route::patch('pengumuman/{id}/publikasi', [AdminPengumumanController::class, 'publikasi']);
                 Route::apiResource('pengumuman', AdminPengumumanController::class)->parameters(['pengumuman' => 'id']);
+            });
+
+            Route::middleware('izin:konten.kelola')->group(function () {
+                Route::get('pengaturan', [PengaturanController::class, 'show']);
+                Route::put('pengaturan', [PengaturanController::class, 'update']);
+                Route::post('pengaturan/media', [PengaturanController::class, 'media']);
+                Route::apiResource('fasilitas', AdminFasilitasController::class)->parameters(['fasilitas' => 'id']);
+                Route::apiResource('pengurus', PengurusController::class)->parameters(['pengurus' => 'id']);
+            });
+
+            Route::middleware('izin:pengaduan.kelola')->group(function () {
+                Route::get('pengaduan', [AdminPengaduanController::class, 'index']);
+                Route::get('pengaduan/{id}', [AdminPengaduanController::class, 'show']);
+                Route::put('pengaduan/{id}', [AdminPengaduanController::class, 'update']);
             });
 
             Route::middleware('izin:pengguna.kelola')->group(function () {
