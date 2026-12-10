@@ -44,7 +44,7 @@ Kerangka aplikasi Laravel untuk Sistem Informasi RT. Skema awal menyediakan akun
    php artisan serve
    ```
 
-   `/` menampilkan status aplikasi dan `/up` adalah health check Laravel. Gunakan `php artisan route:list --path=api -v` untuk melihat endpoint API dan middleware-nya.
+   `/` membuka beranda publik dan `/up` adalah health check Laravel. Permintaan JSON ke `/` tetap menampilkan status aplikasi. Gunakan `php artisan route:list --path=api -v` untuk melihat endpoint API dan middleware-nya.
 
 ## Login dan hak akses
 
@@ -82,13 +82,25 @@ Endpoint kas admin memerlukan token pengurus. Pencatatan memakai `transaksi.cata
 
 Transaksi yang dibuat oleh alur pembayaran iuran tidak boleh dikoreksi atau dihapus lewat endpoint transaksi; perubahan pembayaran tetap melalui modul iuran.
 
-## Tagihan dan pembayaran iuran
+## Dasar iuran
 
-Tagihan warga tersedia melalui `GET /api/v1/warga/iuran`. Warga melaporkan pembayaran transfer pada `POST /api/v1/warga/iuran/{id}/pembayaran` dengan `nominal`, `tanggal_bayar`, `bukti` (wajib, JPG/PNG/PDF maksimal 4 MB), dan `referensi` opsional. Laporan berstatus pending sampai diverifikasi pengurus; hanya pembayaran terverifikasi yang mengurangi sisa tagihan.
+Aturan penagihan iuran belum dikonfirmasi bendahara dan endpoint iuran belum tersedia di repo tujuan. Jangan gunakan struktur data yang ada untuk menagih warga sebelum keputusan unit penagihan, periode, pembayaran, verifikasi, dan rekonsiliasi disepakati. Lihat [catatan validasi Issue #10](docs/validasi-dasar-iuran-issue-10.md); semua topik yang belum dikonfirmasi ditandai Ditunda.
 
-Pengurus dengan `iuran.kelola` dapat melihat pembayaran melalui `GET /api/v1/admin/iuran/pembayaran`, mencatat pembayaran tunai atau transfer secara manual melalui `POST /api/v1/admin/iuran/tagihan/{id}/pembayaran`, lalu memverifikasi atau menolak pada `/api/v1/admin/iuran/pembayaran/{id}/verifikasi` dan `/tolak`. Pembayaran tunai yang dicatat manual tetap pending sampai rekonsiliasi. Saat verifikasi, `kategori_id` opsional untuk membuat satu transaksi pemasukan; pengguna perlu izin `transaksi.catat`, kategori pemasukan harus aktif, dan tanggal transaksi mengikuti tanggal pembayaran. Bukti hanya dapat diakses pengurus berizin melalui `/api/v1/admin/iuran/pembayaran/{id}/bukti`.
+## Pengaturan profil, fasilitas, dan layanan
 
-Keputusan ini adalah cakupan implementasi PIC Issue #12, bukan pengganti konfirmasi kebijakan RT. Lihat [catatan validasi Issue #10](docs/validasi-dasar-iuran-issue-10.md) untuk pertanyaan yang masih terbuka, termasuk pembayaran di muka dan penanganan selisih setoran.
+Gunakan token akun pengurus dengan izin `konten.kelola` untuk endpoint berikut:
+
+| Endpoint | Pengisian |
+| --- | --- |
+| `GET /api/v1/admin/pengaturan` | Baca pengaturan saat ini, termasuk demografi yang belum dipublikasikan. |
+| `PUT /api/v1/admin/pengaturan` | Isi teks profil di `profil`, alamat/telepon/email di `kontak`, dan tautan peta HTTP(S) di `kontak.maps_url`. Kirim hanya kolom yang ingin diubah. |
+| `POST /api/v1/admin/pengaturan/media` | Unggah gambar logo atau banner dengan multipart `jenis=logo` atau `jenis=hero` dan berkas di `berkas` (maksimal 3 MB). Jalankan `php artisan storage:link` agar URL media profil dapat dibuka. |
+| `/api/v1/admin/fasilitas` | Kelola fasilitas dan layanan. Untuk prosedur layanan, gunakan `type: "procedure"` dan masukkan langkah-langkah di `description`. |
+| `/api/v1/admin/pengurus` | Kelola nama dan jabatan pengurus. |
+
+Fasilitas dan anggota pengurus baru tersimpan sebagai draf secara bawaan. Gunakan `is_published: true` untuk menerbitkan dan `false` untuk menariknya. Untuk demografi, isi agregat yang telah disetujui di `demografi.jumlah_kk` dan/atau `demografi.kategori` (pasangan `label` dan `jumlah`), lalu set `demografi.dipublikasikan` ke `true`.
+
+Verifikasi hasil sebagai tamu melalui `GET /api/v1/publik/profil` dan `GET /api/v1/publik/fasilitas?jenis=procedure`. Demografi kosong atau belum disetujui dikembalikan dengan `tersedia: false` dan pesan ketersediaan.
 
 ## Pengujian
 
@@ -103,8 +115,6 @@ Tes skema memeriksa tabel inti serta relasi user ke properti. Untuk verifikasi s
 Jalankan `php artisan test --filter=AuthAccessTest` untuk menguji akses dengan akun uji warga, bendahara, dan ketua RT. Tes memeriksa `401` pada route privat tanpa token atau setelah token dicabut, `403` pada akses tanpa izin, `429` pada percobaan login ketujuh, serta pencatatan audit akun tanpa kata sandi.
 
 Jalankan `php artisan test --filter=TransactionManagementTest` untuk menguji pencatatan tanpa bukti, validasi transaksi, izin koreksi, pembaruan ringkasan/audit, relasi pembayaran iuran, dan akses bukti privat.
-
-Jalankan `php artisan test --filter=IuranPaymentTest` untuk menguji laporan warga, pembayaran parsial, rekonsiliasi/verifikasi dan penolakan, pencegahan verifikasi ganda, pencatatan kas opsional, serta privasi bukti pembayaran.
 
 ## Berkas lokal dan arsip
 
