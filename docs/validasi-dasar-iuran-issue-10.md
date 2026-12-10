@@ -59,32 +59,44 @@ Untuk Issue #11, penagihan kembali perlu mengacu pada catatan kewajiban dan peri
 
 Ketiadaan data setelah Juli belum cukup untuk menyimpulkan bahwa warga menunggak. Pada saat memasukkan data historis, status pembayaran periode tersebut tetap belum terkonfirmasi sampai tersedia dasar pencatatannya.
 
+Keputusan ini berlaku untuk rekap transaksi kas pada umumnya. Untuk konsistensi, penagihan iuran juga diperlakukan sama: meskipun data penagihan sebenarnya sudah berjalan sampai periode terbaru, status historisnya tetap dibatasi mengikuti rekap yang tersedia sampai Juli, sampai ada rekap lanjutan atau konfirmasi bendahara.
+
+## Keputusan implementasi Issue #11 dari PIC
+
+Untuk cakupan implementasi Issue #11, Safia menetapkan bahwa unit kewajiban adalah properti (per kavling) dan identitas akun warga disimpan sebagai penanggung jawab tagihan. Pengurus RT mengonfirmasi unit tagihan per properti ini sudah benar. Satu kombinasi properti dan periode hanya boleh memiliki satu tagihan. Pengurus memilih secara eksplisit satu akun warga yang terhubung ke properti saat menerbitkan tagihan; sistem tidak memilih akun otomatis.
+
+Tanggal jatuh tempo dapat diisi manual saat tagihan dibuat atau dibiarkan kosong. Tagihan kos hanya diterbitkan otomatis bila jumlah kamar tersedia merupakan kelipatan 10; jumlah lain dilewati sampai aturan pembulatannya dikonfirmasi. Keputusan implementasi ini tidak mengubah catatan tarif dari wawancara dan tidak menyatakan bahwa aturan kos nonkelipatan telah disetujui.
+
 ## Hal yang masih perlu dikonfirmasi kepada pengurus RT
 
 | Topik | Pertanyaan untuk pengurus RT | Dampak terhadap sistem |
 | --- | --- | --- |
-| Jumlah kamar kos di luar kelipatan 10 | Bagaimana menghitung tarif untuk 1–9 kamar, 11–19 kamar, dan jumlah lain di luar kelipatan 10? | Rumus untuk jumlah tersebut menunggu keputusan RT. |
-| Unit tagihan dan penanggung jawab | Apakah satu kewajiban dicatat per properti, akun warga, atau KK? Untuk kos, apakah satu properti menerima satu tagihan, dan siapa penanggung jawabnya? | Menentukan pemilik tagihan dan cara mencegah tagihan ganda pada periode yang sama. |
-| Tenggat bulanan | Kapan tagihan jatuh tempo, apakah ada masa tenggang, dan kapan tagihan dianggap menunggak? | Menentukan tenggat dan dasar penetapan tunggakan. |
-| Pembayaran sebagian | Apakah warga boleh membayar sebagian? Jika boleh, bagaimana sisa kewajiban dicatat dan kapan tagihan dianggap lunas? | Menentukan perhitungan sisa tagihan dan status pelunasan. |
-| Pembayaran di muka | Apakah pembayaran dapat dialokasikan ke bulan mendatang? Bagaimana menentukan bulan yang dibayar? | Menentukan hubungan antara pembayaran dan periode tagihan. |
-| Pergantian pemilik atau penghuni | Jika pergantian terjadi di tengah bulan, siapa yang bertanggung jawab dan apakah nominal dibagi secara proporsional? | Menentukan penanggung jawab dan nominal untuk bulan peralihan. |
-| Verifikasi pembayaran tunai | Kapan pembayaran dianggap terverifikasi? Bagaimana jika jumlah pada buku berbeda dari uang yang disetorkan? | Menentukan bukti, waktu verifikasi, dan tindak lanjut atas selisih. |
-| Bukti pembayaran transfer | Apakah mutasi rekening sudah cukup? Apakah warga wajib menyerahkan bukti tambahan? Bagaimana menangani transfer yang belum dapat dicocokkan? | Menentukan bukti yang disimpan dan proses pencocokan oleh bendahara. |
-| Kategori pemasukan | Kategori pemasukan kas apa yang digunakan untuk iuran? | Menentukan kategori transaksi saat penerimaan dicatat. |
-| Waktu pengakuan kas | Untuk tunai, apakah tanggal kas mengikuti penerimaan oleh petugas atau penyetoran? Untuk transfer, apakah mengikuti tanggal dana masuk atau tanggal verifikasi? | Menentukan tanggal transaksi untuk laporan dan rekonsiliasi kas. |
+| Kamar kos bukan kelipatan 10 | Bagaimana menghitung 1–9, 11–19, dan jumlah lain yang bukan kelipatan 10? Apakah sisa kamar dibulatkan, dihitung proporsional, atau memakai aturan lain? | Tetap jangan menerbitkan tagihan kos otomatis untuk jumlah kamar bukan kelipatan 10. |
+| Tenggat bulanan | Kapan tagihan jatuh tempo, adakah masa tenggang, dan kapan dianggap menunggak? | `due_day` tersedia di model aturan, tetapi nilainya belum ditetapkan. |
+| Pembayaran di muka | Apakah pembayaran dapat dialokasikan ke bulan mendatang? Bagaimana menentukan bulan yang dibayar? | Pembayaran yang ada terkait ke satu tagihan; aturan alokasi belum ditetapkan. |
+| Pergantian pemilik/penghuni | Siapa yang bertanggung jawab bila pergantian terjadi di tengah periode; adakah prorata atau aturan khusus? | Belum ada aturan masa berlaku penanggung jawab per periode. |
+| Verifikasi dan bukti tunai | Apakah pencatatan dan tanda tangan petugas saat menerima uang cukup untuk status terverifikasi, atau baru diverifikasi setelah bendahara memeriksa buku dan setoran? Bagaimana menangani selisih setoran? | Tetapkan kapan status pembayaran berubah dan bukti apa yang perlu disimpan. |
+| Bukti transfer | Apakah mutasi rekening merupakan bukti yang cukup, atau warga juga harus menyerahkan bukti transfer? Bagaimana menangani transfer yang belum dapat dicocokkan? | Tentukan data bukti, status menunggu, dan prosedur pencocokan. |
+| Kategori pemasukan | Kategori pemasukan kas apa yang digunakan untuk pembayaran iuran? | Transaksi kas saat ini memerlukan kategori; pilihan dan keharusannya belum menjadi keputusan wawancara. |
+| Waktu pengakuan sebagai kas RT | Untuk tunai, apakah kas diakui saat diterima petugas atau setelah disetor ke bank? Untuk transfer, apakah tanggal kas mengikuti dana masuk atau verifikasi bendahara? | Tentukan tanggal transaksi/rekening koran yang dipakai untuk rekonsiliasi. |
+
+**Sudah dikonfirmasi (tidak lagi terbuka):**
+
+- *Unit tagihan dan penanggung jawab* — iuran ditagih **per properti/kavling**; pengurus memilih akun warga terkait sebagai penanggung jawab. Lihat "Keputusan implementasi Issue #11 dari PIC".
+- *Pembayaran sebagian/cicilan* — **tidak diperbolehkan**. Bendahara mengonfirmasi satu tagihan hanya dapat dilunasi sekaligus senilai sisa tagihan secara penuh.
 
 ## Dampak terhadap skema dan fitur
 
-Berdasarkan pemeriksaan repo tujuan yang dicatat untuk Issue #10, migrasi dan model dasar iuran sudah tersedia. Pada versi yang diperiksa, service, controller, dan route API iuran belum tersedia.
+Repo tujuan kini menyediakan API penerbitan dan pembacaan tagihan untuk Issue #11. Implementasi memakai keputusan tarif hasil wawancara dan keputusan unit properti dari PIC yang dicatat terpisah di atas; catatan ini bukan konfirmasi bahwa seluruh pertanyaan bisnis Issue #12 sudah diputuskan (lihat tabel pertanyaan terbuka di atas untuk sisanya).
 
-| Komponen | Kondisi pada versi yang diperiksa | Dampak untuk implementasi |
-| --- | --- | --- |
-| `DueRule` | Menyimpan satu nominal dan `due_day` opsional. | Tarif rumah kosong, rumah dihuni, dan kos perlu dapat dibedakan. Perhitungan sisa kamar kos dan tenggat mengikuti konfirmasi RT. |
-| `Due` dan `User` | `Due` mewajibkan `user_id`, menyediakan `property_id` opsional, serta menyimpan periode, nominal, dan tenggat. Batas unik berlaku per akun, aturan, dan periode. `User` terhubung ke satu properti. | Kesesuaian relasi dan batas unik perlu ditinjau setelah unit tagihan serta penanggung jawab disepakati. Penagihan kembali perlu menjaga agar kewajiban yang sama tidak tercatat dua kali. |
-| `Property` | Memiliki status `occupied` atau `vacant`. Tipe kos dan jumlah kamar tersedia belum dimodelkan. Skema yang diperiksa juga belum memiliki relasi KK atau data penghuni. | Perhitungan iuran kos memerlukan data jenis properti dan jumlah kamar tersedia. |
-| `DuePayment` | Menyimpan metode, lokasi berkas bukti, status, pengirim, petugas dan waktu verifikasi, serta tautan transaksi opsional. | Alur tunai perlu memperhitungkan catatan buku dan kartu, setoran kolektif akhir bulan, serta pemeriksaan bendahara. Alur transfer perlu mendukung pencocokan dengan mutasi rekening. |
-| Transaksi kas | Memiliki kategori dan tanggal transaksi. | Kategori pemasukan iuran dan tanggal pengakuan kas mengikuti keputusan pengurus RT. |
+- `DueRule` menyimpan nominal rumah dihuni, rumah kosong, dan tarif per 10 kamar kos. Nominal tagihan disimpan sebagai snapshot pada `Due`.
+- `Due` tetap menyimpan `user_id` sebagai akun penanggung jawab, sementara batas unik penerbitan menggunakan `property_id + period`. Service hanya menerima akun warga aktif yang memang terhubung ke properti tersebut.
+- `Property` menyimpan `room_count` dan riwayat status/jumlah kamar per periode. `room_count` kosong menandai tarif rumah non-kos; jumlah kamar kos bukan kelipatan 10 atau data periode yang belum tersedia dilewati, tidak dibulatkan.
+- Route admin menyediakan pengelolaan aturan, opsi properti/akun, daftar dan penerbitan tagihan. Route warga hanya menampilkan tagihan properti akun tersebut dan memberi pesan bila belum tersedia. Status tagihan dihitung dari pembayaran terverifikasi; tidak ada status "dibayar sebagian" karena cicilan tidak diperbolehkan.
+- `DuePayment` sudah memiliki metode, path bukti, status, pengirim, verifier, waktu verifikasi, dan tautan transaksi opsional. Validasi nominal mewajibkan jumlah persis sama dengan sisa tagihan, baik saat warga melapor maupun saat bendahara verifikasi. Struktur ini belum merepresentasikan secara khusus pencatatan buku/kartu, setoran tunai kolektif akhir bulan, atau rekonsiliasi setoran dengan catatan petugas.
+- Transaksi kas memiliki kategori dan tanggal transaksi. Kategori iuran serta tanggal pengakuan kas masih menunggu konfirmasi.
+
+Untuk Issue #11, route penerbitan tersedia setelah aturan dan akun penanggung jawab dipilih pengurus. Tenggat diisi manual atau dibiarkan kosong. Tagihan kos nonkelipatan 10 tidak diterbitkan sampai aturan pembulatan dikonfirmasi.
 
 ### Acuan untuk Issue #11 — Pembuatan tagihan
 
@@ -99,7 +111,7 @@ Berdasarkan pemeriksaan repo tujuan yang dicatat untuk Issue #10, migrasi dan mo
 - Untuk tunai, bedakan waktu warga membayar kepada petugas, waktu petugas menyetor, dan waktu bendahara memeriksa catatan.
 - Untuk transfer, catat hasil pencocokan mutasi rekening dengan tagihan warga.
 - Tetapkan status akhir pembayaran dan pencatatan kas setelah ketentuan bukti, verifikasi, penanganan selisih, dan waktu pengakuan kas dikonfirmasi.
-- Terapkan pembayaran sebagian dan pembayaran di muka setelah aturan alokasinya disepakati.
+- Pembayaran sebagian/cicilan tidak diperbolehkan; terapkan pembayaran di muka setelah aturan alokasinya disepakati.
 - Saat memasukkan riwayat pembayaran, gunakan rekap yang tersedia sampai Juli. Untuk periode setelahnya, tunggu data lanjutan atau konfirmasi bendahara sebelum menetapkan status historis warga.
 
 ## Referensi Web-RT yang ditinjau
@@ -110,9 +122,10 @@ Repo Web-RT digunakan sebagai referensi pola implementasi. Keputusan mengenai ta
 - Aturan, tagihan, dan pembayaran mencakup `app/Models/DueRule.php`, `app/Models/Due.php`, `app/Models/DuePayment.php`, `app/Services/IuranService.php`, serta controller iuran admin dan warga.
 - Pencatatan dan rekonsiliasi kas mengacu pada migrasi kategori transaksi dan transaksi.
 
-## Langkah sebelum fitur diaktifkan
+## Langkah lanjutan
 
-1. Konfirmasikan pertanyaan terbuka kepada pengurus RT dan perbarui dokumen tanpa mencantumkan data individu.
-2. Petakan keputusan yang telah disepakati ke skema, API, dan pengujian pada Issue #11 dan #12.
-3. Uji kasus yang memengaruhi kewajiban warga, termasuk penagihan kembali untuk periode yang sama dan pembacaan status historis setelah batas rekap Juli.
-4. Aktifkan fitur terkait setelah aturan bisnisnya disetujui dan hasil pengujiannya diverifikasi.
+1. Konfirmasikan pertanyaan terbuka yang tersisa kepada pengurus RT/bendahara dan perbarui dokumen tanpa mencantumkan data individu.
+2. Petakan keputusan yang telah disepakati (termasuk larangan cicilan dan unit tagihan per properti) ke skema, API, dan pengujian pada Issue #11 dan #12.
+3. Uji kasus yang memengaruhi kewajiban warga, termasuk penagihan kembali untuk periode yang sama dan pembacaan status historis setelah batas rekap Juli — berlaku baik untuk transaksi kas umum maupun penagihan iuran.
+4. Pertahankan kos nonkelipatan 10 dan pembayaran di muka yang belum disetujui dalam keadaan tidak aktif.
+5. Aktifkan fitur terkait setelah seluruh aturan bisnisnya disetujui dan hasil pengujiannya diverifikasi.
