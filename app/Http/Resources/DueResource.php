@@ -30,6 +30,7 @@ class DueResource extends JsonResource
             'sisa' => $this->remaining_amount,
             'status' => $this->status,
             'status_label' => $this->status_label,
+            'pembayaran' => $this->whenLoaded('payments', fn () => DuePaymentResource::collection($this->payments)),
         ];
     }
 }

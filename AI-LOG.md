@@ -182,3 +182,15 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait — `public/index.html`, `public/js/config.js`, dan modul pengaduan warga dan admin.
 - Bantuan AI dan pemakaian — Menghapus pemuatan skrip ganda, mempertahankan kebijakan banner, dan memuat detail terbaru melalui endpoint sesuai peran.
 - Verifikasi — PHPUnit lulus 34 tes dan 460 asersi. Uji DOM dengan simulasi API lulus untuk kirim laporan, validasi, penanganan 422, tanggapan, dan detail terbaru.
+
+### 2026-12-08 · Safia · #12 · Copilot SDK in VS Code
+- Inti permintaan — Mengimplementasikan laporan, pencatatan, verifikasi, dan penolakan pembayaran iuran parsial dengan bukti privat serta pencatatan pemasukan kas opsional.
+- Kode terkait — `IuranService`, `DuePayment`, resource pembayaran/tagihan, controller dan route iuran warga/pengurus, `IuranPaymentTest`, `README.md`, dan catatan keputusan Issue #10.
+- Bantuan AI dan pemakaian — Mengimplementasikan alur pada branch `feat/12-verifikasi-pembayaran-iuran`: hanya pembayaran terverifikasi mengurangi sisa, tunai manual menunggu rekonsiliasi, transfer warga wajib bukti privat, dan transaksi kas opsional memakai kategori pemasukan serta tanggal pembayaran. Menambahkan tes fitur dan memperbarui dokumentasi.
+- Verifikasi — Dengan PHP 8.3.37 eksplisit, `artisan test --filter=IuranPaymentTest` lulus (9 tes, 77 assertion) dan Pint `--test` lulus. Tes kini mengautentikasi bendahara untuk aksi verifikasi admin dan memeriksa tanggal transaksi melalui cast `date` model, bukan format mentah SQLite.
+
+### 2026-12-11 · Luqman · #11, #12, #13 · Claude Code
+- Inti permintaan — Tinjau PR #47/#48/#49 (iuran) sebelum merge; bendahara mengonfirmasi iuran tidak boleh dicicil, resolve konflik dengan `main`, dan bersihkan sisa kode status cicilan.
+- Kode terkait — `app/Models/Due.php`, `app/Services/IuranService.php`, `tests/Feature/IuranPaymentTest.php`, `public/js/ui.js`, `docs/validasi-dasar-iuran-issue-10.md`, `routes/api.php`, dan `AI-LOG.md` pada branch `feat/11-tagihan-iuran-per-periode`, `feat/12-verifikasi-pembayaran-iuran`, dan `feat/13-integrasi-iuran`.
+- Bantuan AI dan pemakaian — Menghapus status `Due::PARTIAL` dan mengubah validasi nominal pembayaran menjadi harus sama persis dengan sisa tagihan (bukan cicilan), memperbarui test terkait, menghapus label status cicilan yang jadi dead code di frontend, menggabungkan catatan wawancara RT dengan keputusan implementasi PIC di dokumentasi Issue #10, serta menyelesaikan konflik merge ketiga branch PR dengan `main`.
+- Verifikasi — `php artisan test` lulus penuh di tiap branch (feat/11: 38 tes/498 assertion, feat/12 sebelum merge: 37 tes/400 assertion) setelah perubahan.
