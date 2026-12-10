@@ -13,15 +13,12 @@ class Due extends Model
 
     public const PAID = 'paid';
 
-    public const PARTIAL = 'partial';
-
     public const OVERDUE = 'overdue';
 
     public const UNPAID = 'unpaid';
 
     public const STATUS_LABEL = [
         self::PAID => 'Lunas',
-        self::PARTIAL => 'Dibayar sebagian',
         self::OVERDUE => 'Menunggak',
         self::UNPAID => 'Belum dibayar',
     ];
@@ -86,7 +83,7 @@ class Due extends Model
             return self::OVERDUE;
         }
 
-        return $this->paid_amount > 0 ? self::PARTIAL : self::UNPAID;
+        return self::UNPAID;
     }
 
     public function getStatusLabelAttribute(): string
