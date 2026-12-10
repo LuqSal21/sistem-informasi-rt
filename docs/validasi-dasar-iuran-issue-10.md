@@ -25,7 +25,7 @@ Tanggal jatuh tempo dapat diisi manual saat tagihan dibuat atau dibiarkan kosong
 
 ## Keputusan implementasi Issue #12 dari PIC
 
-Untuk cakupan kode Issue #12, Safia menetapkan pembayaran sebagian didukung dan hanya pembayaran berstatus terverifikasi yang mengurangi sisa tagihan. Laporan warga selalu pending sampai bendahara memeriksa mutasi rekening; laporan transfer warga wajib menyertakan bukti privat. Penolakan tidak mengurangi tagihan.
+Untuk cakupan kode Issue #12, pengurus RT mengonfirmasi bahwa iuran **tidak dapat dicicil**: satu tagihan hanya dapat dilunasi dengan satu pembayaran senilai sisa tagihan secara penuh. Laporan dengan nominal kurang dari sisa tagihan ditolak sejak pelaporan, begitu juga saat verifikasi. Laporan warga selalu pending sampai bendahara memeriksa mutasi rekening; laporan transfer warga wajib menyertakan bukti privat. Penolakan tidak mengurangi tagihan.
 
 Pembayaran tunai dicatat manual oleh pengurus sebagai pending dan baru diverifikasi setelah bendahara mencocokkan Buku Iuran serta setoran. Saat verifikasi, pengurus boleh memilih kategori pemasukan untuk membuat transaksi kas terkait; pencatatan transaksi bersifat opsional dan memerlukan izin `transaksi.catat`. Tanggal transaksi kas mengikuti tanggal pembayaran.
 
@@ -52,7 +52,6 @@ Alur ini membedakan pencatatan penerimaan tunai oleh petugas dari pemeriksaan da
 | Kamar kos bukan kelipatan 10 | Bagaimana menghitung 1–9, 11–19, dan jumlah lain yang bukan kelipatan 10? Apakah sisa kamar dibulatkan, dihitung proporsional, atau memakai aturan lain? | Tetap jangan menerbitkan tagihan kos otomatis untuk jumlah kamar bukan kelipatan 10. |
 | Subjek tagihan dan penanggung jawab | Keputusan implementasi Issue #11 dari PIC: kewajiban per properti; pengurus memilih akun warga terkait sebagai penanggung jawab. | Skema duplikasi menggunakan properti dan periode; relasi akun tetap disimpan pada tagihan sebagai penanggung jawab. |
 | Tenggat bulanan | Kapan tagihan jatuh tempo, adakah masa tenggang, dan kapan dianggap menunggak? | `due_day` tersedia di model aturan, tetapi nilainya belum ditetapkan. |
-| Pembayaran parsial | Keputusan implementasi PIC Issue #12: pembayaran sebagian diterima dan sisa/status dihitung dari jumlah pembayaran terverifikasi. Apakah ini sesuai kebijakan RT? | Kode Issue #12 menerapkan keputusan PIC; persetujuan kebijakan tetap perlu dikonfirmasi kepada Pak RT. |
 | Pembayaran di muka | Apakah pembayaran boleh dialokasikan ke periode mendatang dan bagaimana alokasinya? | Pembayaran yang ada terkait ke satu tagihan; aturan alokasi belum ditetapkan. |
 | Pergantian pemilik/penghuni | Siapa yang bertanggung jawab bila pergantian terjadi di tengah periode; adakah prorata atau aturan khusus? | Belum ada aturan masa berlaku penanggung jawab per periode. |
 | Verifikasi dan bukti tunai | Keputusan implementasi PIC Issue #12: catatan tunai pending sampai bendahara mencocokkan Buku Iuran dan setoran. Bagaimana menangani selisih setoran? | Sistem tidak merepresentasikan setoran kolektif/selisih; prosedur penanganan selisih tetap perlu dikonfirmasi. |

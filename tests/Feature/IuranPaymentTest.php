@@ -33,7 +33,7 @@ class IuranPaymentTest extends TestCase
         Sanctum::actingAs($warga);
 
         $this->post('/api/v1/warga/iuran/'.$tagihan->id.'/pembayaran', [
-            'nominal' => 35000,
+            'nominal' => 100000,
             'tanggal_bayar' => today()->toDateString(),
             'referensi' => 'TRX-001',
             'bukti' => UploadedFile::fake()->create('bukti.pdf', 20, 'application/pdf'),
@@ -53,7 +53,7 @@ class IuranPaymentTest extends TestCase
 
         $this->assertDatabaseHas('due_payments', [
             'due_id' => $tagihan->id,
-            'amount' => 35000,
+            'amount' => 100000,
             'status' => DuePayment::PENDING,
             'method' => 'transfer',
             'submitted_by' => $warga->id,
@@ -81,12 +81,23 @@ class IuranPaymentTest extends TestCase
         $this->assertDatabaseCount('due_payments', 0);
     }
 
-    public function test_pembayaran_sebagian_hanya_mengurangi_sisa_setelah_verifikasi_dan_transaksi_tidak_ganda(): void
+    public function test_pembayaran_sebagian_ditolak_baik_saat_lapor_maupun_verifikasi(): void
     {
         [$tagihan, $warga] = $this->buatTagihan();
         $kategori = $this->buatKategoriPemasukan();
         Sanctum::actingAs($warga);
-        $pembayaranId = $this->laporkanTransfer($tagihan, 40000)->json('data.id');
+
+        // Melaporkan kurang dari nominal tagihan (cicilan) harus ditolak sejak awal.
+        $this->post('/api/v1/warga/iuran/'.$tagihan->id.'/pembayaran', [
+            'nominal' => 40000,
+            'tanggal_bayar' => today()->toDateString(),
+            'bukti' => UploadedFile::fake()->create('bukti.pdf', 20, 'application/pdf'),
+        ], ['Accept' => 'application/json'])->assertUnprocessable()
+            ->assertJsonValidationErrors('nominal');
+        $this->assertDatabaseCount('due_payments', 0);
+
+        // Melaporkan nominal penuh harus diterima dan terverifikasi lunas sekaligus.
+        $pembayaranId = $this->laporkanTransfer($tagihan, 100000)->json('data.id');
 
         Sanctum::actingAs(User::factory()->create(['role' => 'bendahara']));
         $hasilVerifikasi = $this->postJson("/api/v1/admin/iuran/pembayaran/{$pembayaranId}/verifikasi", [
@@ -96,58 +107,43 @@ class IuranPaymentTest extends TestCase
         $this->assertNotNull($hasilVerifikasi->json('data.transaksi_id'));
 
         $tagihan->refresh();
-        $this->assertSame(40000, $tagihan->paid_amount);
-        $this->assertSame(60000, $tagihan->remaining_amount);
-        $this->assertSame(Due::PARTIAL, $tagihan->status);
+        $this->assertSame(100000, $tagihan->paid_amount);
+        $this->assertSame(0, $tagihan->remaining_amount);
+        $this->assertSame(Due::PAID, $tagihan->status);
         $this->assertDatabaseHas('transactions', [
             'type' => Transaction::INCOME,
             'category_id' => $kategori->id,
-            'amount' => 40000,
+            'amount' => 100000,
             'description' => 'Iuran periode '.$tagihan->period,
         ]);
         $transaksi = Transaction::query()
-            ->where('amount', 40000)
+            ->where('amount', 100000)
             ->where('description', 'Iuran periode '.$tagihan->period)
             ->firstOrFail();
         $this->assertSame(today()->toDateString(), $transaksi->transaction_date->toDateString());
         $this->assertDatabaseCount('transactions', 1);
 
+        // Tagihan yang sudah terverifikasi tidak dapat diverifikasi ulang.
         Sanctum::actingAs(User::factory()->create(['role' => 'bendahara']));
         $this->postJson("/api/v1/admin/iuran/pembayaran/{$pembayaranId}/verifikasi", [
             'kategori_id' => $kategori->id,
         ])->assertUnprocessable();
         $this->assertDatabaseCount('transactions', 1);
-
-        Sanctum::actingAs($warga);
-        $pembayaranKedua = $this->laporkanTransfer($tagihan, 60000)->json('data.id');
-        Sanctum::actingAs(User::factory()->create(['role' => 'bendahara']));
-        $this->postJson("/api/v1/admin/iuran/pembayaran/{$pembayaranKedua}/verifikasi", [])
-            ->assertOk()->assertJsonPath('data.transaksi_id', null);
-
-        $tagihan->refresh();
-        $this->assertSame(0, $tagihan->remaining_amount);
-        $this->assertSame(Due::PAID, $tagihan->status);
-        $this->assertDatabaseCount('transactions', 1);
     }
 
-    public function test_laporan_pending_mencadangkan_sisa_agar_tidak_ditagih_ganda(): void
+    public function test_laporan_kedua_ditolak_selagi_laporan_pertama_masih_pending(): void
     {
         [$tagihan, $warga] = $this->buatTagihan();
         Sanctum::actingAs($warga);
-        $pembayaranPertama = $this->laporkanTransfer($tagihan, 70000)->json('data.id');
+        $this->laporkanTransfer($tagihan, 100000);
+
         $this->post('/api/v1/warga/iuran/'.$tagihan->id.'/pembayaran', [
-            'nominal' => 40000,
+            'nominal' => 100000,
             'tanggal_bayar' => today()->toDateString(),
             'bukti' => UploadedFile::fake()->create('bukti-kedua.pdf', 20, 'application/pdf'),
         ], ['Accept' => 'application/json'])->assertUnprocessable()
             ->assertJsonValidationErrors('nominal');
 
-        Sanctum::actingAs(User::factory()->create(['role' => 'bendahara']));
-        $this->postJson("/api/v1/admin/iuran/pembayaran/{$pembayaranPertama}/verifikasi", [])->assertOk();
-
-        $tagihan->refresh();
-        $this->assertSame(70000, $tagihan->paid_amount);
-        $this->assertSame(30000, $tagihan->remaining_amount);
         $this->assertDatabaseCount('due_payments', 1);
     }
 
@@ -158,7 +154,7 @@ class IuranPaymentTest extends TestCase
         Sanctum::actingAs(User::factory()->create(['role' => 'bendahara']));
 
         $pembayaranId = $this->postJson("/api/v1/admin/iuran/tagihan/{$tagihan->id}/pembayaran", [
-            'nominal' => 50000,
+            'nominal' => 100000,
             'tanggal_bayar' => today()->subDay()->toDateString(),
             'metode' => 'tunai',
             'referensi' => 'Buku iuran',
@@ -174,7 +170,7 @@ class IuranPaymentTest extends TestCase
         ])->assertOk();
 
         $transaksi = Transaction::query()
-            ->where('amount', 50000)
+            ->where('amount', 100000)
             ->where('description', 'Iuran periode '.$tagihan->period)
             ->firstOrFail();
         $this->assertSame(
@@ -187,7 +183,7 @@ class IuranPaymentTest extends TestCase
     {
         [$tagihan, $warga] = $this->buatTagihan();
         Sanctum::actingAs($warga);
-        $pembayaranId = $this->laporkanTransfer($tagihan, 30000)->json('data.id');
+        $pembayaranId = $this->laporkanTransfer($tagihan, 100000)->json('data.id');
 
         $this->getJson("/api/v1/admin/iuran/pembayaran/{$pembayaranId}/bukti")->assertForbidden();
 
@@ -212,7 +208,7 @@ class IuranPaymentTest extends TestCase
         [$tagihan, $warga] = $this->buatTagihan();
         $kategori = $this->buatKategoriPemasukan();
         Sanctum::actingAs($warga);
-        $pembayaranId = $this->laporkanTransfer($tagihan, 25000)->json('data.id');
+        $pembayaranId = $this->laporkanTransfer($tagihan, 100000)->json('data.id');
 
         Sanctum::actingAs(User::factory()->create([
             'role' => 'ketua_rt',
@@ -229,7 +225,7 @@ class IuranPaymentTest extends TestCase
     {
         [$tagihan, $warga] = $this->buatTagihan();
         Sanctum::actingAs($warga);
-        $pembayaranId = $this->laporkanTransfer($tagihan, 25000)->json('data.id');
+        $pembayaranId = $this->laporkanTransfer($tagihan, 100000)->json('data.id');
 
         $kategoriPengeluaran = TransactionCategory::create([
             'name' => 'Pengeluaran',

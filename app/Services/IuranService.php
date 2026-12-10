@@ -107,7 +107,7 @@ class IuranService
         try {
             return DB::transaction(function () use ($tagihan, $data, $oleh, $proofPath) {
                 $due = Due::whereKey($tagihan->id)->lockForUpdate()->firstOrFail();
-                $this->pastikanNominalTidakMelebihiSisa($due, (int) $data['amount'], true);
+                $this->pastikanNominalSesuaiSisa($due, (int) $data['amount'], true);
 
                 return $due->payments()->create([
                     'amount' => $data['amount'],
@@ -146,7 +146,7 @@ class IuranService
                 ]);
             }
 
-            $this->pastikanNominalTidakMelebihiSisa($due, $bayar->amount);
+            $this->pastikanNominalSesuaiSisa($due, $bayar->amount);
 
             if ($kategoriId && $bayar->transaction_id) {
                 throw ValidationException::withMessages([
@@ -195,7 +195,7 @@ class IuranService
         });
     }
 
-    private function pastikanNominalTidakMelebihiSisa(
+    private function pastikanNominalSesuaiSisa(
         Due $tagihan,
         int $nominal,
         bool $sertakanPending = false
@@ -207,9 +207,9 @@ class IuranService
                 ->sum('amount');
         }
 
-        if ($nominal < 1 || $nominal > $sisa) {
+        if ($nominal < 1 || $nominal !== $sisa) {
             throw ValidationException::withMessages([
-                'nominal' => ["Nominal harus lebih dari nol dan tidak melebihi sisa tagihan Rp {$sisa}."],
+                'nominal' => ["Pembayaran sebagian tidak diperbolehkan. Nominal harus sama dengan sisa tagihan Rp {$sisa}."],
             ]);
         }
     }
