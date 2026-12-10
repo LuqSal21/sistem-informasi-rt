@@ -3,11 +3,18 @@
 namespace App\Services;
 
 use App\Models\Due;
+use App\Models\DuePayment;
 use App\Models\DueRule;
 use App\Models\Property;
+use App\Models\Transaction;
+use App\Models\TransactionCategory;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
+use Throwable;
 
 class IuranService
 {
@@ -84,5 +91,151 @@ class IuranService
                 'rincian_dilewati' => $rincianDilewati,
             ];
         });
+    }
+
+    public function catatPembayaran(
+        Due $tagihan,
+        array $data,
+        User $oleh,
+        ?UploadedFile $bukti = null
+    ): DuePayment {
+        $proofPath = $bukti?->store('bukti-iuran', 'local');
+        if ($bukti && $proofPath === false) {
+            throw new RuntimeException('Bukti pembayaran tidak dapat disimpan.');
+        }
+
+        try {
+            return DB::transaction(function () use ($tagihan, $data, $oleh, $proofPath) {
+                $due = Due::whereKey($tagihan->id)->lockForUpdate()->firstOrFail();
+                $this->pastikanNominalSesuaiSisa($due, (int) $data['amount'], true);
+
+                return $due->payments()->create([
+                    'amount' => $data['amount'],
+                    'paid_at' => $data['paid_at'],
+                    'method' => $data['method'],
+                    'reference' => $data['reference'] ?? null,
+                    'proof_path' => $proofPath,
+                    'status' => DuePayment::PENDING,
+                    'submitted_by' => $oleh->id,
+                ]);
+            });
+        } catch (Throwable $exception) {
+            if ($proofPath && ! Storage::disk('local')->delete($proofPath)) {
+                throw new RuntimeException(
+                    'Bukti pembayaran gagal dibersihkan setelah pencatatan gagal.',
+                    0,
+                    $exception
+                );
+            }
+
+            throw $exception;
+        }
+    }
+
+    public function verifikasi(DuePayment $pembayaran, User $oleh, ?int $kategoriId = null): DuePayment
+    {
+        return DB::transaction(function () use ($pembayaran, $oleh, $kategoriId) {
+            $paymentId = $pembayaran->id;
+            $dueId = DuePayment::whereKey($paymentId)->value('due_id');
+            $due = Due::whereKey($dueId)->lockForUpdate()->firstOrFail();
+            $bayar = DuePayment::whereKey($paymentId)->lockForUpdate()->firstOrFail();
+
+            if ($bayar->status !== DuePayment::PENDING) {
+                throw ValidationException::withMessages([
+                    'pembayaran' => ['Pembayaran ini sudah diproses.'],
+                ]);
+            }
+
+            $this->pastikanNominalSesuaiSisa($due, $bayar->amount);
+
+            if ($kategoriId && $bayar->transaction_id) {
+                throw ValidationException::withMessages([
+                    'pembayaran' => ['Pembayaran ini sudah memiliki transaksi kas terkait.'],
+                ]);
+            }
+
+            $bayar->fill([
+                'status' => DuePayment::VERIFIED,
+                'verified_by' => $oleh->id,
+                'verified_at' => now(),
+            ]);
+
+            if ($kategoriId) {
+                $bayar->transaction_id = $this->buatPemasukan($bayar, $due, $oleh, $kategoriId)->id;
+            }
+
+            $bayar->save();
+
+            return $bayar;
+        });
+    }
+
+    public function tolak(DuePayment $pembayaran, User $oleh, string $alasan): DuePayment
+    {
+        return DB::transaction(function () use ($pembayaran, $oleh, $alasan) {
+            $paymentId = $pembayaran->id;
+            $dueId = DuePayment::whereKey($paymentId)->value('due_id');
+            Due::whereKey($dueId)->lockForUpdate()->firstOrFail();
+            $bayar = DuePayment::whereKey($paymentId)->lockForUpdate()->firstOrFail();
+
+            if ($bayar->status !== DuePayment::PENDING) {
+                throw ValidationException::withMessages([
+                    'pembayaran' => ['Hanya pembayaran yang menunggu verifikasi yang dapat ditolak.'],
+                ]);
+            }
+
+            $bayar->update([
+                'status' => DuePayment::REJECTED,
+                'rejection_reason' => $alasan,
+                'verified_by' => $oleh->id,
+                'verified_at' => now(),
+            ]);
+
+            return $bayar;
+        });
+    }
+
+    private function pastikanNominalSesuaiSisa(
+        Due $tagihan,
+        int $nominal,
+        bool $sertakanPending = false
+    ): void {
+        $sisa = $tagihan->remaining_amount;
+        if ($sertakanPending) {
+            $sisa -= (int) $tagihan->payments()
+                ->where('status', DuePayment::PENDING)
+                ->sum('amount');
+        }
+
+        if ($nominal < 1 || $nominal !== $sisa) {
+            throw ValidationException::withMessages([
+                'nominal' => ["Pembayaran sebagian tidak diperbolehkan. Nominal harus sama dengan sisa tagihan Rp {$sisa}."],
+            ]);
+        }
+    }
+
+    private function buatPemasukan(
+        DuePayment $pembayaran,
+        Due $tagihan,
+        User $oleh,
+        int $kategoriId
+    ): Transaction {
+        $kategori = TransactionCategory::findOrFail($kategoriId);
+
+        if ($kategori->type !== Transaction::INCOME || ! $kategori->is_active) {
+            throw ValidationException::withMessages([
+                'kategori_id' => ['Pilih kategori pemasukan yang masih aktif.'],
+            ]);
+        }
+
+        return Transaction::create([
+            'type' => Transaction::INCOME,
+            'transaction_date' => $pembayaran->paid_at,
+            'category_id' => $kategori->id,
+            'amount' => $pembayaran->amount,
+            'description' => 'Iuran periode '.$tagihan->period,
+            'created_by' => $oleh->id,
+            'updated_by' => $oleh->id,
+        ]);
     }
 }
