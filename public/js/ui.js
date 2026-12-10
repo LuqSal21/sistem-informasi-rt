@@ -106,7 +106,7 @@ function brand(compact = false, light = false, logoUrl = null) {
 /* ------------------------------- BADGES ------------------------------- */
 const badge = (text, kind = "neutral") => '<span class="badge ' + kind + '"><i></i>' + esc(text) + "</span>";
 const STATUS = {
-  due: { paid: ["Lunas", "success"], partial: ["Dibayar sebagian", "pending"], overdue: ["Menunggak", "danger"], unpaid: ["Belum dibayar", "neutral"] },
+  due: { paid: ["Lunas", "success"], overdue: ["Menunggak", "danger"], unpaid: ["Belum dibayar", "neutral"] },
   payment: { pending: ["Menunggu verifikasi", "pending"], verified: ["Terverifikasi", "success"], rejected: ["Ditolak", "danger"] },
   complaint: { submitted: ["Diajukan", "neutral"], in_review: ["Sedang diproses", "info"], resolved: ["Selesai", "success"], rejected: ["Ditolak", "danger"] },
   post: { published: ["Tayang", "success"], draft: ["Draft", "neutral"] },

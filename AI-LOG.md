@@ -72,8 +72,6 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait — Dokumentasi `docs/validasi-dasar-iuran-issue-10.md`; model dan migrasi `DueRule`, `Due`, `DuePayment`, `Property`, `User`, dan transaksi sebagai dampak teknis yang ditinjau.
 - Bantuan AI dan pemakaian — Mencatat tarif dan alur tunai/transfer dari wawancara, mempertahankan pertanyaan terbuka tanpa mengasumsikan kebijakan, serta memetakan dampak ke skema dan fitur yang belum tersedia. Tidak mengubah source code, issue #7/#8, atau tindakan Git.
 - Verifikasi — `git diff --check` lulus; perubahan dibatasi pada dokumentasi dan AI-LOG, tanpa perubahan source code.
-
-### 2026-12-05 · Safia · #10 · Copilot SDK in VS Code
 - Inti permintaan — Mencatat status keputusan dasar penagihan iuran, dampak skema/API, dan batas aktivasi fitur tanpa menebak kewajiban warga.
 - Kode terkait — Catatan `docs/validasi-dasar-iuran-issue-10.md`, tautan di `README.md`, referensi `DueRule`, `Due`, `DuePayment`, `IuranService`, controller iuran dan migrasi relevan di `Web-RT`.
 - Bantuan AI dan pemakaian — Menulis catatan tanpa data individu dengan semua topik belum dikonfirmasi berstatus Ditunda; mendokumentasikan bahwa route API iuran belum tersedia. Tidak menyalin kode Web-RT atau mengaktifkan perilaku penagihan.
@@ -89,12 +87,6 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait : issues #9 (sesuaikan dengan nomor issue/path file komponen hero banner)
 - Bantuan AI : Menyusun struktur kode dan styling komponen Hero Banner beserta pengaturan tata letak (layout) dan tipografi
 - Verifikasi : Menguji tampilan Hero Banner secara lokal di browser pada ukuran layar desktop maupun mobile, serta menyesuaikan aset gambar dan teks agar sesuai dengan standar UI proyek.
-
-### 2026-12-06 · Safia · #11 · Copilot SDK in VS Code
-- Inti permintaan — Mengimplementasikan penerbitan tagihan iuran bulanan per properti dengan duplikasi, tarif kos, serta penanggung jawab akun yang eksplisit.
-- Kode terkait — Migrasi tarif/riwayat properti dan kunci unik tagihan, model `Property`/`Due`/`DueRule`, `IuranService`, API aturan/tagihan warga dan admin, `IuranBillingTest`, serta catatan keputusan Issue #10.
-- Bantuan AI dan pemakaian — Mengadaptasi pola yang relevan dari Web-RT tanpa mengubahnya; menambahkan tarif berbasis riwayat properti, API penerbitan idempoten per properti-periode, status tagihan dari pembayaran terverifikasi, dan pengecualian kos nonkelipatan 10. Pengurus memilih akun aktif yang terhubung sebagai penanggung jawab.
-- Verifikasi — PHP 8.3.37: seluruh suite lulus (28 tes, 327 assertion), Pint lulus, route iuran terdaftar, dan `git diff --check` lulus.
 
 ### 2026-12-07 · Luqman · #6 · Codex
 
@@ -176,21 +168,16 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Verifikasi — PHPUnit lulus 34 tes dan 460 asersi. Tes baru mencakup flag nonaktif, akun berizin, dan akun tanpa izin properti. Pint lulus.
 
 
+### 2026-12-07 · Umum · #13 · Codex
+
+- Inti permintaan — Periksa dan perbaiki integrasi iuran pada PR #47.
+- Kode terkait — `public/js/config.js` dan `public/js/pages/warga/iuran.js`.
+- Bantuan AI dan pemakaian — Menjaga kebijakan banner, menghubungkan tombol lapor, dan menggunakan ringkasan baca-saja saat API iuran penuh belum tersedia. API tagihan dan verifikasi menunggu issue #11 dan #12.
+- Verifikasi — Uji DOM dengan simulasi API lulus untuk fallback 404, pembukaan form, serta nominal dan metode. Cek sintaks skrip dan 34 tes PHPUnit dengan 460 asersi lulus.
+
 ### 2026-12-07 · Umum · #15 · Codex
 
 - Inti permintaan — Periksa dan perbaiki integrasi pengaduan pada PR #46.
 - Kode terkait — `public/index.html`, `public/js/config.js`, dan modul pengaduan warga dan admin.
 - Bantuan AI dan pemakaian — Menghapus pemuatan skrip ganda, mempertahankan kebijakan banner, dan memuat detail terbaru melalui endpoint sesuai peran.
 - Verifikasi — PHPUnit lulus 34 tes dan 460 asersi. Uji DOM dengan simulasi API lulus untuk kirim laporan, validasi, penanganan 422, tanggapan, dan detail terbaru.
-
-### 2026-12-08 · Safia · #12 · Copilot SDK in VS Code
-- Inti permintaan — Mengimplementasikan laporan, pencatatan, verifikasi, dan penolakan pembayaran iuran parsial dengan bukti privat serta pencatatan pemasukan kas opsional.
-- Kode terkait — `IuranService`, `DuePayment`, resource pembayaran/tagihan, controller dan route iuran warga/pengurus, `IuranPaymentTest`, `README.md`, dan catatan keputusan Issue #10.
-- Bantuan AI dan pemakaian — Mengimplementasikan alur pada branch `feat/12-verifikasi-pembayaran-iuran`: hanya pembayaran terverifikasi mengurangi sisa, tunai manual menunggu rekonsiliasi, transfer warga wajib bukti privat, dan transaksi kas opsional memakai kategori pemasukan serta tanggal pembayaran. Menambahkan tes fitur dan memperbarui dokumentasi.
-- Verifikasi — Dengan PHP 8.3.37 eksplisit, `artisan test --filter=IuranPaymentTest` lulus (9 tes, 77 assertion) dan Pint `--test` lulus. Tes kini mengautentikasi bendahara untuk aksi verifikasi admin dan memeriksa tanggal transaksi melalui cast `date` model, bukan format mentah SQLite.
-
-### 2026-12-11 · Luqman · #11, #12, #13 · Claude Code
-- Inti permintaan — Tinjau PR #47/#48/#49 (iuran) sebelum merge; bendahara mengonfirmasi iuran tidak boleh dicicil, resolve konflik dengan `main`, dan bersihkan sisa kode status cicilan.
-- Kode terkait — `app/Models/Due.php`, `app/Services/IuranService.php`, `tests/Feature/IuranPaymentTest.php`, `public/js/ui.js`, `docs/validasi-dasar-iuran-issue-10.md`, `routes/api.php`, dan `AI-LOG.md` pada branch `feat/11-tagihan-iuran-per-periode`, `feat/12-verifikasi-pembayaran-iuran`, dan `feat/13-integrasi-iuran`.
-- Bantuan AI dan pemakaian — Menghapus status `Due::PARTIAL` dan mengubah validasi nominal pembayaran menjadi harus sama persis dengan sisa tagihan (bukan cicilan), memperbarui test terkait, menghapus label status cicilan yang jadi dead code di frontend, menggabungkan catatan wawancara RT dengan keputusan implementasi PIC di dokumentasi Issue #10, serta menyelesaikan konflik merge ketiga branch PR dengan `main`.
-- Verifikasi — `php artisan test` lulus penuh di tiap branch (feat/11: 38 tes/498 assertion, feat/12 sebelum merge: 37 tes/400 assertion) setelah perubahan.
