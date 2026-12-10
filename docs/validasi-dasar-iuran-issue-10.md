@@ -25,7 +25,7 @@ Tanggal jatuh tempo dapat diisi manual saat tagihan dibuat atau dibiarkan kosong
 
 ## Keputusan implementasi Issue #12 dari PIC
 
-Untuk cakupan kode Issue #12, pengurus RT mengonfirmasi bahwa iuran **tidak dapat dicicil**: satu tagihan hanya dapat dilunasi dengan satu pembayaran senilai sisa tagihan secara penuh. Laporan dengan nominal kurang dari sisa tagihan ditolak sejak pelaporan, begitu juga saat verifikasi. Laporan warga selalu pending sampai bendahara memeriksa mutasi rekening; laporan transfer warga wajib menyertakan bukti privat. Penolakan tidak mengurangi tagihan.
+Untuk cakupan kode Issue #12, bendahara mengonfirmasi bahwa iuran **tidak dapat dicicil**: satu tagihan hanya dapat dilunasi dengan satu pembayaran senilai sisa tagihan secara penuh. Laporan dengan nominal kurang dari sisa tagihan ditolak sejak pelaporan, begitu juga saat verifikasi. Laporan warga selalu pending sampai bendahara memeriksa mutasi rekening; laporan transfer warga wajib menyertakan bukti privat. Penolakan tidak mengurangi tagihan.
 
 Pembayaran tunai dicatat manual oleh pengurus sebagai pending dan baru diverifikasi setelah bendahara mencocokkan Buku Iuran serta setoran. Saat verifikasi, pengurus boleh memilih kategori pemasukan untuk membuat transaksi kas terkait; pencatatan transaksi bersifat opsional dan memerlukan izin `transaksi.catat`. Tanggal transaksi kas mengikuti tanggal pembayaran.
 
