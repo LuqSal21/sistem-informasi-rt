@@ -174,3 +174,10 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait — `public/js/config.js` dan `public/js/pages/warga/iuran.js`.
 - Bantuan AI dan pemakaian — Menjaga kebijakan banner, menghubungkan tombol lapor, dan menggunakan ringkasan baca-saja saat API iuran penuh belum tersedia. API tagihan dan verifikasi menunggu issue #11 dan #12.
 - Verifikasi — Uji DOM dengan simulasi API lulus untuk fallback 404, pembukaan form, serta nominal dan metode. Cek sintaks skrip dan 34 tes PHPUnit dengan 460 asersi lulus.
+
+### 2026-12-07 · Umum · #15 · Codex
+
+- Inti permintaan — Periksa dan perbaiki integrasi pengaduan pada PR #46.
+- Kode terkait — `public/index.html`, `public/js/config.js`, dan modul pengaduan warga dan admin.
+- Bantuan AI dan pemakaian — Menghapus pemuatan skrip ganda, mempertahankan kebijakan banner, dan memuat detail terbaru melalui endpoint sesuai peran.
+- Verifikasi — PHPUnit lulus 34 tes dan 460 asersi. Uji DOM dengan simulasi API lulus untuk kirim laporan, validasi, penanganan 422, tanggapan, dan detail terbaru.
