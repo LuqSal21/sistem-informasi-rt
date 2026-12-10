@@ -77,6 +77,13 @@ class KeuanganReportingTest extends TestCase
             ->assertJsonPath('data.0.nominal', 2000)
             ->assertJsonPath('data.0.bukti_url', null);
 
+        $hariIni = today()->toDateString();
+        $kemarin = today()->subDay()->toDateString();
+        $this->getJson("/api/v1/warga/keuangan/transaksi?dari={$hariIni}&sampai={$hariIni}")
+            ->assertOk()->assertJsonPath('data.0.id', $transactionId);
+        $this->getJson("/api/v1/warga/keuangan/transaksi?dari={$kemarin}&sampai={$kemarin}")
+            ->assertOk()->assertJsonCount(0, 'data');
+
         $this->getJson("/api/v1/admin/keuangan/transaksi/{$transactionId}/bukti")
             ->assertForbidden();
     }
