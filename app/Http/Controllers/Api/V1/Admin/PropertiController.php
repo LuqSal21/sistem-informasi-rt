@@ -14,6 +14,7 @@ class PropertiController extends Controller
     public function index(Request $request): JsonResponse
     {
         $data = Property::query()
+            ->withCount(['users as akun_tertaut_count' => fn ($query) => $query->where('role', 'warga')])
             ->when($request->query('status'), fn ($query, $status) => $query->where('status', $status))
             ->when($request->query('q'), fn ($query, $kode) => $query->where('code', 'like', "%{$kode}%"))
             ->orderBy('code')
@@ -92,6 +93,7 @@ class PropertiController extends Controller
             'status' => $property->status,
             'jumlah_kamar' => $property->room_count,
             'catatan' => $property->notes,
+            'akun_tertaut' => $property->akun_tertaut_count ?? $property->users()->where('role', 'warga')->count(),
         ];
     }
 }
