@@ -219,3 +219,9 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait — `public/js/pages/admin/iuran/tagihan.js`.
 - Bantuan AI dan pemakaian — Mengubah `tagihanFields` agar setiap pasangan kavling-akun jadi pilihan tersendiri (`flatMap` atas seluruh `p.warga`, bukan cuma elemen pertama), dengan keterangan saat satu kavling punya lebih dari satu akun.
 - Verifikasi — `node --check` bersih untuk `tagihan.js`. `php artisan test` lulus 52 tes, 590 assertion (tidak ada perubahan backend; `buatTagihan` sudah menangani kavling yang sama dipilih dua kali sebagai "dilewati" karena tagihan per kavling-periode bersifat unik).
+
+### 2026-12-11 · Luqman · #22 · Claude Code
+- Inti permintaan — Saat menyinkronkan folder lokal `sistem-informasi-rt` ke `main` dan menjalankan `php artisan migrate` di MySQL (bukan SQLite yang dipakai test suite), migrasi `scope_dues_to_property_period` gagal: MySQL menolak drop index komposit `dues_user_id_due_rule_id_period_unique` karena masih dipakai sebagai satu-satunya index pendukung foreign key `user_id`.
+- Kode terkait — `database/migrations/2026_12_06_000002_scope_dues_to_property_period.php`.
+- Bantuan AI dan pemakaian — Menambahkan index tunggal pada `user_id` sebelum drop index komposit di `up()`, dan menghapusnya kembali setelah index komposit dipulihkan di `down()`.
+- Verifikasi — `php artisan migrate:fresh` berhasil penuh di MySQL lokal (`rt007`). `php artisan test` (SQLite) tetap lulus 52 tes, 590 assertion. Ini menegaskan kebutuhan Issue #22 (uji penerimaan dengan MySQL asli) karena bug ini tidak akan pernah ketahuan lewat test suite yang memakai SQLite saja.
