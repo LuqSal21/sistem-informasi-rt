@@ -115,9 +115,11 @@ Route::prefix('v1')->group(function () {
                 Route::get('tagihan/opsi', [IuranTagihanController::class, 'opsi']);
                 Route::get('tagihan', [IuranTagihanController::class, 'index']);
                 Route::post('tagihan', [IuranTagihanController::class, 'store']);
+                Route::delete('tagihan/{id}', [IuranTagihanController::class, 'destroy'])->whereNumber('id');
 
                 Route::get('pembayaran', [IuranPembayaranController::class, 'index']);
                 Route::post('tagihan/{id}/pembayaran', [IuranPembayaranController::class, 'store'])->whereNumber('id');
+                Route::post('tagihan/{id}/pembayaran-beberapa', [IuranTagihanController::class, 'bayarBeberapa'])->whereNumber('id');
                 Route::post('pembayaran/{id}/verifikasi', [IuranPembayaranController::class, 'verifikasi'])->whereNumber('id');
                 Route::post('pembayaran/{id}/tolak', [IuranPembayaranController::class, 'tolak'])->whereNumber('id');
                 Route::get('pembayaran/{id}/bukti', [IuranPembayaranController::class, 'bukti'])

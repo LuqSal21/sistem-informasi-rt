@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\DuePaymentResource;
 use App\Http\Resources\DueResource;
 use App\Models\Due;
 use App\Models\Property;
@@ -79,6 +80,48 @@ class IuranTagihanController extends Controller
         return response()->json([
             'message' => "{$hasil['dibuat']} tagihan dibuat, {$hasil['dilewati']} dilewati.",
             'data' => $hasil,
+        ], 201);
+    }
+
+    public function destroy(int $id): JsonResponse
+    {
+        $this->iuran->hapusTagihan(Due::findOrFail($id));
+
+        return response()->json(['message' => 'Tagihan dihapus.']);
+    }
+
+    /**
+     * Petugas mencatat satu pembayaran tunai yang melunasi beberapa periode
+     * tagihan properti yang sama sekaligus (bukan cicilan: setiap periode
+     * tetap harus lunas penuh, dimulai dari periode terlama).
+     */
+    public function bayarBeberapa(Request $request, int $id): JsonResponse
+    {
+        $data = $request->validate([
+            'nominal' => ['required', 'integer', 'min:1', 'max:999999999999'],
+            'tanggal_bayar' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'metode' => ['required', 'in:tunai,transfer'],
+            'referensi' => ['nullable', 'string', 'max:150'],
+            'kategori_id' => ['required', 'integer', 'exists:transaction_categories,id'],
+        ]);
+
+        abort_unless($request->user()->hasPermission('transaksi.catat'), 403, 'Anda tidak berizin mencatat transaksi.');
+
+        $hasil = $this->iuran->catatBeberapaPeriode(
+            Due::findOrFail($id),
+            [
+                'amount' => $data['nominal'],
+                'paid_at' => $data['tanggal_bayar'],
+                'method' => $data['metode'],
+                'reference' => $data['referensi'] ?? null,
+            ],
+            $request->user(),
+            $data['kategori_id']
+        );
+
+        return response()->json([
+            'data' => DuePaymentResource::collection($hasil),
+            'jumlah_periode' => count($hasil),
         ], 201);
     }
 }
