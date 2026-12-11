@@ -255,3 +255,9 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait — `lang/id/validation.php` (baru).
 - Bantuan AI dan pemakaian — Membuat `lang/id/validation.php` berisi terjemahan standar seluruh aturan validasi Laravel ke bahasa Indonesia, plus peta nama atribut (`attributes`) untuk semua nama field yang dipakai validasi di `app/Http/Controllers/` (kode, alamat, nominal, tanggal_bayar, dll.) agar pesan terbaca natural, bukan nama kolom database mentah.
 - Verifikasi — Diuji ulang dengan `curl` ke server lokal: kode properti duplikat sekarang "kode sudah digunakan." (sebelumnya "The kode has already been taken."), field wajib kosong jadi "kode wajib diisi.", aturan `prohibited_if` jadi "jumlah kamar dilarang diisi ketika status adalah vacant." `php artisan test` tetap lulus 58 tes, 613 assertion (tidak ada test yang menebak teks pesan bawaan Laravel).
+
+### 2026-12-11 · Luqman · #25 · Claude Code
+- Inti permintaan — Saat membaca ulang dokumentasi proyek, ditemukan `README.md` bagian "Pengujian" masih menyebut `IuranPaymentTest` menguji "pembayaran parsial", padahal fitur cicilan sudah dihapus total (lihat entri 2026-12-11 · #11, #12, #13) dan test yang sama sekarang justru menguji penolakan pembayaran sebagian.
+- Kode terkait — `README.md`.
+- Bantuan AI dan pemakaian — Memperbarui satu kalimat deskripsi `IuranPaymentTest` agar mencerminkan perilaku aktual (penolakan cicilan, bukan dukungannya).
+- Verifikasi — Perubahan dokumentasi saja, tidak ada perubahan kode; `php artisan test` tidak dijalankan ulang karena tidak relevan.

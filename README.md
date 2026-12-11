@@ -120,7 +120,7 @@ Jalankan `php artisan test --filter=AuthAccessTest` untuk menguji akses dengan a
 
 Jalankan `php artisan test --filter=TransactionManagementTest` untuk menguji pencatatan tanpa bukti, validasi transaksi, izin koreksi, pembaruan ringkasan/audit, relasi pembayaran iuran, dan akses bukti privat.
 
-Jalankan `php artisan test --filter=IuranPaymentTest` untuk menguji laporan warga, pembayaran parsial, rekonsiliasi/verifikasi dan penolakan, pencegahan verifikasi ganda, pencatatan kas opsional, serta privasi bukti pembayaran.
+Jalankan `php artisan test --filter=IuranPaymentTest` untuk menguji laporan warga, penolakan pembayaran sebagian (cicilan tidak diperbolehkan — nominal harus melunasi tagihan secara penuh), rekonsiliasi/verifikasi dan penolakan, pencegahan verifikasi ganda, pencatatan kas opsional, serta privasi bukti pembayaran.
 
 ## Berkas lokal dan arsip
 
