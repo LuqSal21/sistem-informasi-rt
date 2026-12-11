@@ -65,6 +65,11 @@ class Property extends Model
         return $this->hasMany(User::class);
     }
 
+    public function dues(): HasMany
+    {
+        return $this->hasMany(Due::class);
+    }
+
     private function catatRiwayatIuran(): void
     {
         DB::table('property_due_histories')->updateOrInsert(
