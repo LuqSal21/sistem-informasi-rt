@@ -38,15 +38,20 @@ const TagihanAdmin = (() => {
     App._tagihanFields = fields;
   };
   const tagihanFields = (aturan, properti) => {
-    const bisaDitagih = properti.filter((p) => p.warga.length);
+    // Satu kavling bisa terhubung ke lebih dari satu akun warga (mis. pemilik dan penyewa saat
+    // dikontrakkan), jadi setiap pasangan kavling-akun ditawarkan sebagai pilihan tersendiri.
+    const pasangan = properti.flatMap((p) => p.warga.map((w) => ({
+      value: p.id + ":" + w.id,
+      label: p.kode + " — " + w.nama + (p.warga.length > 1 ? " (salah satu dari " + p.warga.length + " akun di kavling ini)" : ""),
+    })));
     return [
       { name: "aturan_id", label: "Aturan iuran", type: "select", required: true, blank: "Pilih aturan", options: aturan.map((a) => ({ value: a.id, label: a.nama + " — " + rupiah(a.nominal) })) },
       { name: "periode", label: "Periode tagihan", type: "month", required: true, pattern: "^\\d{4}-(0[1-9]|1[0-2])$", patternMsg: "Format periode: TTTT-BB, mis. 2026-12." },
       { name: "tenggat", label: "Tenggat khusus", type: "date", help: "Opsional. Kosongkan untuk memakai tanggal jatuh tempo aturan." },
-      { name: "properties", label: "Pilih kavling yang ditagih", type: "checkgroup", required: true,
-        options: bisaDitagih.map((p) => ({ value: p.id + ":" + p.warga[0].id, label: p.kode + " — " + p.warga[0].nama })),
+      { name: "properties", label: "Pilih kavling (dan akun penanggung jawab) yang ditagih", type: "checkgroup", required: true,
+        options: pasangan,
         validate: (v) => (!(v.properties || []).length ? "Pilih minimal satu kavling." : ""),
-        help: bisaDitagih.length ? "" : "Belum ada kavling dengan akun warga aktif. Hubungkan akun warga ke kavling terlebih dahulu." },
+        help: pasangan.length ? "Hanya pilih satu akun per kavling untuk periode yang sama; kavling dengan lebih dari satu akun akan ditampilkan lebih dari sekali." : "Belum ada kavling dengan akun warga aktif. Hubungkan akun warga ke kavling terlebih dahulu." },
     ];
   };
   Forms["iu-new"] = async (form) => {
