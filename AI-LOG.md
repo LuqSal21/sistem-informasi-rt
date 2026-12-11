@@ -72,6 +72,8 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait — Dokumentasi `docs/validasi-dasar-iuran-issue-10.md`; model dan migrasi `DueRule`, `Due`, `DuePayment`, `Property`, `User`, dan transaksi sebagai dampak teknis yang ditinjau.
 - Bantuan AI dan pemakaian — Mencatat tarif dan alur tunai/transfer dari wawancara, mempertahankan pertanyaan terbuka tanpa mengasumsikan kebijakan, serta memetakan dampak ke skema dan fitur yang belum tersedia. Tidak mengubah source code, issue #7/#8, atau tindakan Git.
 - Verifikasi — `git diff --check` lulus; perubahan dibatasi pada dokumentasi dan AI-LOG, tanpa perubahan source code.
+
+### 2026-12-05 · Safia · #10 · Copilot SDK in VS Code
 - Inti permintaan — Mencatat status keputusan dasar penagihan iuran, dampak skema/API, dan batas aktivasi fitur tanpa menebak kewajiban warga.
 - Kode terkait — Catatan `docs/validasi-dasar-iuran-issue-10.md`, tautan di `README.md`, referensi `DueRule`, `Due`, `DuePayment`, `IuranService`, controller iuran dan migrasi relevan di `Web-RT`.
 - Bantuan AI dan pemakaian — Menulis catatan tanpa data individu dengan semua topik belum dikonfirmasi berstatus Ditunda; mendokumentasikan bahwa route API iuran belum tersedia. Tidak menyalin kode Web-RT atau mengaktifkan perilaku penagihan.
@@ -87,6 +89,12 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait : issues #9 (sesuaikan dengan nomor issue/path file komponen hero banner)
 - Bantuan AI : Menyusun struktur kode dan styling komponen Hero Banner beserta pengaturan tata letak (layout) dan tipografi
 - Verifikasi : Menguji tampilan Hero Banner secara lokal di browser pada ukuran layar desktop maupun mobile, serta menyesuaikan aset gambar dan teks agar sesuai dengan standar UI proyek.
+
+### 2026-12-06 · Safia · #11 · Copilot SDK in VS Code
+- Inti permintaan — Mengimplementasikan penerbitan tagihan iuran bulanan per properti dengan duplikasi, tarif kos, serta penanggung jawab akun yang eksplisit.
+- Kode terkait — Migrasi tarif/riwayat properti dan kunci unik tagihan, model `Property`/`Due`/`DueRule`, `IuranService`, API aturan/tagihan warga dan admin, `IuranBillingTest`, serta catatan keputusan Issue #10.
+- Bantuan AI dan pemakaian — Mengadaptasi pola yang relevan dari Web-RT tanpa mengubahnya; menambahkan tarif berbasis riwayat properti, API penerbitan idempoten per properti-periode, status tagihan dari pembayaran terverifikasi, dan pengecualian kos nonkelipatan 10. Pengurus memilih akun aktif yang terhubung sebagai penanggung jawab.
+- Verifikasi — PHP 8.3.37: seluruh suite lulus (28 tes, 327 assertion), Pint lulus, route iuran terdaftar, dan `git diff --check` lulus.
 
 ### 2026-12-07 · Luqman · #6 · Codex
 
@@ -168,6 +176,13 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Verifikasi — PHPUnit lulus 34 tes dan 460 asersi. Tes baru mencakup flag nonaktif, akun berizin, dan akun tanpa izin properti. Pint lulus.
 
 
+### 2026-12-07 · Umum · #13 · Codex
+
+- Inti permintaan — Periksa dan perbaiki integrasi iuran pada PR #47.
+- Kode terkait — `public/js/config.js` dan `public/js/pages/warga/iuran.js`.
+- Bantuan AI dan pemakaian — Menjaga kebijakan banner, menghubungkan tombol lapor, dan menggunakan ringkasan baca-saja saat API iuran penuh belum tersedia. API tagihan dan verifikasi menunggu issue #11 dan #12.
+- Verifikasi — Uji DOM dengan simulasi API lulus untuk fallback 404, pembukaan form, serta nominal dan metode. Cek sintaks skrip dan 34 tes PHPUnit dengan 460 asersi lulus.
+
 ### 2026-12-07 · Umum · #15 · Codex
 
 - Inti permintaan — Periksa dan perbaiki integrasi pengaduan pada PR #46.
@@ -180,4 +195,76 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Inti permintaan — Periksa beranda yang kosong saat URL demo dibuka langsung.
 - Kode terkait — `public/js/app.js` dan urutan skrip di `public/index.html`.
 - Bantuan AI dan pemakaian — Menunda inisialisasi rute hingga DOMContentLoaded agar modul halaman sudah terdaftar.
-- Verifikasi — Pemeriksaan sintaks Node dan simulasi inisialisasi rute lulus. Deploy publik belum diuji.
+- Verifikasi — Pemeriksaan sintaks Node dan simulasi inisialisasi rute lulus. Deploy publik belum diuji. **Catatan susulan 2026-12-11**: perbaikan ini belum sepenuhnya menyelesaikan masalah di deploy Railway (`demo-fp`) — versi final yang dipakai adalah dari `main` (lihat entri 2026-12-11 · Luqman · #22 soal beranda kosong), yang menambahkan fallback untuk kasus dokumen sudah selesai dimuat sebelum skrip ini jalan.
+
+### 2026-12-08 · Safia · #12 · Copilot SDK in VS Code
+- Inti permintaan — Mengimplementasikan laporan, pencatatan, verifikasi, dan penolakan pembayaran iuran parsial dengan bukti privat serta pencatatan pemasukan kas opsional.
+- Kode terkait — `IuranService`, `DuePayment`, resource pembayaran/tagihan, controller dan route iuran warga/pengurus, `IuranPaymentTest`, `README.md`, dan catatan keputusan Issue #10.
+- Bantuan AI dan pemakaian — Mengimplementasikan alur pada branch `feat/12-verifikasi-pembayaran-iuran`: hanya pembayaran terverifikasi mengurangi sisa, tunai manual menunggu rekonsiliasi, transfer warga wajib bukti privat, dan transaksi kas opsional memakai kategori pemasukan serta tanggal pembayaran. Menambahkan tes fitur dan memperbarui dokumentasi.
+- Verifikasi — Dengan PHP 8.3.37 eksplisit, `artisan test --filter=IuranPaymentTest` lulus (9 tes, 77 assertion) dan Pint `--test` lulus. Tes kini mengautentikasi bendahara untuk aksi verifikasi admin dan memeriksa tanggal transaksi melalui cast `date` model, bukan format mentah SQLite.
+
+### 2026-12-11 · Luqman · #11, #12, #13 · Claude Code
+- Inti permintaan — Tinjau PR #47/#48/#49 (iuran) sebelum merge; bendahara mengonfirmasi iuran tidak boleh dicicil, resolve konflik dengan `main`, dan bersihkan sisa kode status cicilan.
+- Kode terkait — `app/Models/Due.php`, `app/Services/IuranService.php`, `tests/Feature/IuranPaymentTest.php`, `public/js/ui.js`, `docs/validasi-dasar-iuran-issue-10.md`, `routes/api.php`, dan `AI-LOG.md` pada branch `feat/11-tagihan-iuran-per-periode`, `feat/12-verifikasi-pembayaran-iuran`, dan `feat/13-integrasi-iuran`.
+- Bantuan AI dan pemakaian — Menghapus status `Due::PARTIAL` dan mengubah validasi nominal pembayaran menjadi harus sama persis dengan sisa tagihan (bukan cicilan), memperbarui test terkait, menghapus label status cicilan yang jadi dead code di frontend, menggabungkan catatan wawancara RT dengan keputusan implementasi PIC di dokumentasi Issue #10, serta menyelesaikan konflik merge ketiga branch PR dengan `main`.
+- Verifikasi — `php artisan test` lulus penuh di tiap branch (feat/11: 38 tes/498 assertion, feat/12 sebelum merge: 37 tes/400 assertion) setelah perubahan.
+
+### 2026-12-11 · Luqman · #11, #12 · Claude Code
+- Inti permintaan — Setelah PR #47/#48/#49 di-merge ke `main`, temukan dan perbaiki kesenjangan integrasi: frontend `tagihan.js` masih memanggil kontrak API lama (endpoint `warga`, payload `warga_ids`) yang tidak cocok dengan backend per-properti yang sebenarnya merge, serta lengkapi alur pencatatan pembayaran tunai oleh petugas/bendahara (tagihan masuk → warga transfer dan lapor sendiri, atau petugas menagih langsung dan mencatatnya) tanpa melanggar aturan tidak boleh dicicil.
+- Kode terkait — `app/Services/IuranService.php` (`hapusTagihan`, `catatBeberapaPeriode`, `catatPembayaran` kini menerima `langsungVerifikasi`/`kategoriId`), `app/Http/Controllers/Api/V1/Admin/IuranTagihanController.php` (`destroy`, `bayarBeberapa`), `app/Http/Controllers/Api/V1/Admin/IuranPembayaranController.php` (`store` menerima `langsung_verifikasi` dan `kategori_id`), `routes/api.php`, `public/js/pages/admin/iuran/tagihan.js`, `tests/Feature/IuranPaymentTest.php`.
+- Bantuan AI dan pemakaian — Menulis ulang form "Buat Tagihan" di frontend agar memakai endpoint `tagihan/opsi` dan mengirim `properties: [{property_id, warga_id}]` sesuai kontrak backend saat ini. Menambahkan `hapusTagihan` (menolak hapus bila sudah ada pembayaran) dan endpoint hapus tagihan. Menambahkan dukungan verifikasi langsung dan pencatatan kas opsional pada pencatatan pembayaran tunai satu periode, serta endpoint baru `pembayaran-beberapa` untuk melunasi beberapa periode penuh sekaligus dalam satu transaksi (bukan cicilan — setiap periode tetap harus lunas penuh, dimulai dari periode terlama).
+- Verifikasi — `php artisan test` lulus 52 tes, 590 assertion (5 tes baru untuk pencatatan langsung-terverifikasi, hapus tagihan, dan bayar-beberapa-periode). `php -l` bersih untuk seluruh file PHP yang diubah; `node --check` bersih untuk `tagihan.js`.
+
+### 2026-12-11 · Luqman · #13 · Claude Code
+- Inti permintaan — Audit menyeluruh frontend iuran admin terhadap kontrak backend `main` setelah menemukan `tagihan.js` tidak sinkron; ditemukan bug lebih serius di `public/js/pages/admin/iuran/index.js` yang memanggil `GET /admin/iuran/arsip` (fitur arsip historis dari import Excel yang belum pernah dibangun di `main`) lewat `Promise.all` saat memuat halaman, sehingga seluruh halaman "Tagihan & Pembayaran" gagal dimuat.
+- Kode terkait — `public/js/pages/admin/iuran/index.js`.
+- Bantuan AI dan pemakaian — Menghapus tab "Arsip" beserta `arsipIuranView`/`Actions['iu-arsip']` dan panggilan `Api.get('/admin/iuran/arsip')` dari `load()`, karena backend-nya belum ada dan terkait topik import data historis yang masih ditunda. Tab Tagihan dan Menunggu Verifikasi tidak diubah.
+- Verifikasi — `node --check` bersih untuk `index.js`. `php artisan test` lulus 52 tes, 590 assertion (tidak ada perubahan backend).
+
+### 2026-12-11 · Luqman · #11 · Claude Code
+- Inti permintaan — Luqman mengonfirmasi satu kavling bisa terhubung ke lebih dari satu akun warga (mis. pemilik dan penyewa saat dikontrakkan); skema (`Property::users()` hasMany) dan `IuranService::buatTagihan` sudah mendukung ini, tapi dropdown "Buat Tagihan" di frontend cuma mengambil akun pertama (`p.warga[0]`) sehingga akun lain di kavling yang sama tersembunyi.
+- Kode terkait — `public/js/pages/admin/iuran/tagihan.js`.
+- Bantuan AI dan pemakaian — Mengubah `tagihanFields` agar setiap pasangan kavling-akun jadi pilihan tersendiri (`flatMap` atas seluruh `p.warga`, bukan cuma elemen pertama), dengan keterangan saat satu kavling punya lebih dari satu akun.
+- Verifikasi — `node --check` bersih untuk `tagihan.js`. `php artisan test` lulus 52 tes, 590 assertion (tidak ada perubahan backend; `buatTagihan` sudah menangani kavling yang sama dipilih dua kali sebagai "dilewati" karena tagihan per kavling-periode bersifat unik).
+
+### 2026-12-11 · Luqman · #50 · Claude Code
+- Inti permintaan — Kerjakan issue #50: belum ada endpoint admin untuk mengelola data `Property` (rumah/kavling), padahal tabel, model, dan permission `properti.kelola` sudah ada sejak awal, dan fitur iuran per-properti bergantung padanya.
+- Kode terkait — `app/Http/Controllers/Api/V1/Admin/PropertiController.php` (baru), `app/Models/Property.php` (tambah relasi `dues()`), `routes/api.php`, `tests/Feature/PropertiTest.php` (baru).
+- Bantuan AI dan pemakaian — Menambahkan CRUD `PropertiController` (index/store/update/destroy) dengan validasi kode unik dan larangan jumlah kamar untuk kavling kosong. Rute digerbangi middleware `fitur:properti` (`EnsureFeatureEnabled`, sudah ada sejak awal tapi belum pernah dipakai di rute mana pun) dan `izin:properti.kelola`. Riwayat tarif (`property_due_histories`) sudah otomatis tercatat lewat event `created`/`updated` pada model `Property` yang sudah ada sebelumnya, jadi controller tidak perlu menanganinya manual. Hapus ditolak bila kavling sudah terhubung akun warga atau tagihan.
+- Verifikasi — `php artisan test` lulus 58 tes, 613 assertion (6 tes baru: flag modul + izin, pembuatan dan riwayat tarif, kode unik, larangan jumlah kamar untuk kosong, update ke status kosong menghapus riwayat kamar, serta hapus yang ditolak bila sudah terhubung). `php -l` bersih untuk seluruh file PHP yang diubah.
+
+### 2026-12-11 · Luqman · #22 · Claude Code
+- Inti permintaan — Saat menyinkronkan folder lokal `sistem-informasi-rt` ke `main` dan menjalankan `php artisan migrate` di MySQL (bukan SQLite yang dipakai test suite), migrasi `scope_dues_to_property_period` gagal: MySQL menolak drop index komposit `dues_user_id_due_rule_id_period_unique` karena masih dipakai sebagai satu-satunya index pendukung foreign key `user_id`.
+- Kode terkait — `database/migrations/2026_12_06_000002_scope_dues_to_property_period.php`.
+- Bantuan AI dan pemakaian — Menambahkan index tunggal pada `user_id` sebelum drop index komposit di `up()`, dan menghapusnya kembali setelah index komposit dipulihkan di `down()`.
+- Verifikasi — `php artisan migrate:fresh` berhasil penuh di MySQL lokal (`rt007`). `php artisan test` (SQLite) tetap lulus 52 tes, 590 assertion. Ini menegaskan kebutuhan Issue #22 (uji penerimaan dengan MySQL asli) karena bug ini tidak akan pernah ketahuan lewat test suite yang memakai SQLite saja.
+
+### 2026-12-11 · Luqman · #22 · Claude Code
+- Inti permintaan — Beranda publik kosong saat URL dibuka langsung di server lokal, baru tampil normal setelah klik nav. Penyebabnya race condition di `public/js/app.js`: IIFE `init()` langsung jalan begitu `app.js` dieksekusi, padahal skrip halaman (`js/pages/publik/beranda.js`, dll.) yang mendaftarkan `Pages["home"]` dimuat setelahnya di `index.html`; `await Auth.restore()` yang selesai cepat (tanpa token tersimpan) membuat `onRoute()` sempat jalan sebelum semua modul halaman terdaftar.
+- Kode terkait — `public/js/app.js`.
+- Bantuan AI dan pemakaian — Menunda `init()` sampai event `DOMContentLoaded` (langsung jalan bila dokumen sudah selesai dimuat), memastikan seluruh skrip modul halaman sudah terdaftar ke `Pages` sebelum render rute pertama kali.
+- Verifikasi — Diverifikasi langsung di browser lewat server lokal (`php artisan serve`/Laragon): beranda kini merender penuh (hero banner, tentang kami, berita, laporan keuangan) pada pemuatan pertama tanpa perlu klik navigasi. `php artisan test` tetap lulus 58 tes, 613 assertion (tidak ada perubahan backend).
+
+### 2026-12-11 · Luqman · #22 · Claude Code
+- Inti permintaan — Audit rute↔modul halaman untuk uji penerimaan (issue #22) menemukan `/admin/properti` (menu "Data Rumah/Kavling", issue #50) terdaftar di rute dan sudah ditautkan di navigasi, tapi `Pages["a-properti"]` tidak pernah dibuat — PR #54 hanya membangun backend `PropertiController`, halaman admin-nya sendiri belum pernah ada. Mengklik menu ini gagal senyap (layar kosong, tanpa error) karena `App.reload()` berhenti diam-diam saat `Pages[route.page]` tidak ditemukan. Juga ditemukan modul properti masih nonaktif secara default (`RT_MODUL_PROPERTI` tidak pernah diisi di `.env.example`), padahal issue #21 sudah memutuskan modul ini diaktifkan.
+- Kode terkait — `public/js/pages/admin/properti.js` (baru), `public/index.html`, `.env.example`.
+- Bantuan AI dan pemakaian — Membuat halaman admin properti dengan pola `crudPage` yang sama seperti halaman admin lain (field kode, alamat, status, jumlah kamar, catatan), daftarkan skrip di `index.html`. Menambahkan `RT_MODUL_DATA_WARGA=false` dan `RT_MODUL_PROPERTI=true` ke `.env.example` agar keputusan issue #21 tercermin di konfigurasi default proyek.
+- Verifikasi — Diuji langsung di browser dengan akun bendahara sungguhan di server lokal: menu "Data Rumah/Kavling" muncul setelah modul diaktifkan, halaman merender daftar kavling, tambah kavling baru berhasil (toast "Berhasil disimpan"), dan hapus kavling berhasil (toast "Berhasil dihapus"). `node --check` bersih untuk `properti.js`. `php artisan test` tetap lulus 58 tes, 613 assertion.
+
+### 2026-12-11 · Luqman · #22 · Claude Code
+- Inti permintaan — Jalankan 5 skenario uji penerimaan yang diminta issue #22 (akun lintas peran, baca data warga lain, 360px/desktop, data kosong, respons kesalahan) dengan API asli dan MySQL lokal, lalu susun matriks penerimaan resmi sebagai bukti.
+- Kode terkait — Tidak ada perubahan kode produksi pada sesi ini (murni pengujian), file baru `docs/matriks-penerimaan-issue-22.md`.
+- Bantuan AI dan pemakaian — Membuat 6 akun uji lintas peran via `php artisan tinker`, menguji endpoint lewat `curl` langsung ke server lokal (bukan mock), memverifikasi tampilan 360px lewat browser, lalu menyusun hasilnya ke `docs/matriks-penerimaan-issue-22.md` dengan format skenario/harapan/aktual/lingkungan/tanggal/temuan terbuka sesuai kriteria selesai issue #22. Semua akun dan data uji dihapus kembali setelah pengujian.
+- Verifikasi — 4 dari 5 skenario lulus penuh. 1 temuan terbuka dicatat (pesan validasi bawaan Laravel masih bahasa Inggris di seluruh aplikasi karena belum ada `lang/id/`), belum diperbaiki karena cakupannya lintas aplikasi dan perlu keputusan terpisah.
+
+### 2026-12-11 · Luqman · #22 · Claude Code
+- Inti permintaan — Tindak lanjuti temuan terbuka matriks penerimaan issue #22: pesan validasi bawaan Laravel (`required`, `unique`, `prohibited_if`, dll.) tampil bahasa Inggris di seluruh aplikasi karena belum ada file terjemahan `lang/id/`, padahal `APP_LOCALE=id` sudah diset dan semua pesan kustom lain sudah bahasa Indonesia.
+- Kode terkait — `lang/id/validation.php` (baru).
+- Bantuan AI dan pemakaian — Membuat `lang/id/validation.php` berisi terjemahan standar seluruh aturan validasi Laravel ke bahasa Indonesia, plus peta nama atribut (`attributes`) untuk semua nama field yang dipakai validasi di `app/Http/Controllers/` (kode, alamat, nominal, tanggal_bayar, dll.) agar pesan terbaca natural, bukan nama kolom database mentah.
+- Verifikasi — Diuji ulang dengan `curl` ke server lokal: kode properti duplikat sekarang "kode sudah digunakan." (sebelumnya "The kode has already been taken."), field wajib kosong jadi "kode wajib diisi.", aturan `prohibited_if` jadi "jumlah kamar dilarang diisi ketika status adalah vacant." `php artisan test` tetap lulus 58 tes, 613 assertion (tidak ada test yang menebak teks pesan bawaan Laravel).
+
+### 2026-12-11 · Luqman · #23 · Claude Code
+- Inti permintaan — Verifikasi akses HTTPS deploy Railway (issue #23) menemukan `demo-fp` (branch yang dipantau Railway untuk auto-deploy) tertinggal 36 commit dari `main` — seluruh hasil kerja issue #11, #12, #13, #21, #22, #50 belum pernah sampai ke production. `demo-fp` juga punya 1 commit sendiri (percobaan perbaikan beranda kosong, lihat entri 2026-12-08) yang tidak lengkap dan terbukti belum menyelesaikan masalah di production.
+- Kode terkait — `public/js/app.js` (konflik merge, pertahankan versi `main` yang punya fallback `document.readyState`).
+- Bantuan AI dan pemakaian — Merge `main` ke `demo-fp` untuk membawa seluruh perbaikan dan fitur terbaru ke branch yang dipantau Railway.
+- Verifikasi — Belum diverifikasi ulang di production pasca-merge; perlu dicek lagi setelah Railway selesai auto-deploy dari push ini.

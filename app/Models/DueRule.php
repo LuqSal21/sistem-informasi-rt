@@ -10,11 +10,25 @@ class DueRule extends Model
 {
     use Auditable;
 
-    protected $fillable = ['name', 'amount', 'due_day', 'description', 'is_active'];
+    protected $fillable = [
+        'name',
+        'amount',
+        'vacant_amount',
+        'amount_per_10_rooms',
+        'due_day',
+        'description',
+        'is_active',
+    ];
 
     protected function casts(): array
     {
-        return ['amount' => 'integer', 'due_day' => 'integer', 'is_active' => 'boolean'];
+        return [
+            'amount' => 'integer',
+            'vacant_amount' => 'integer',
+            'amount_per_10_rooms' => 'integer',
+            'due_day' => 'integer',
+            'is_active' => 'boolean',
+        ];
     }
 
     public function dues(): HasMany

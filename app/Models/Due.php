@@ -13,11 +13,15 @@ class Due extends Model
 
     public const PAID = 'paid';
 
-    public const PARTIAL = 'partial';
-
     public const OVERDUE = 'overdue';
 
     public const UNPAID = 'unpaid';
+
+    public const STATUS_LABEL = [
+        self::PAID => 'Lunas',
+        self::OVERDUE => 'Menunggak',
+        self::UNPAID => 'Belum dibayar',
+    ];
 
     protected $fillable = [
         'user_id',
@@ -40,6 +44,11 @@ class Due extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function property(): BelongsTo
+    {
+        return $this->belongsTo(Property::class);
+    }
+
     public function rule(): BelongsTo
     {
         return $this->belongsTo(DueRule::class, 'due_rule_id');
@@ -48,5 +57,37 @@ class Due extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(DuePayment::class);
+    }
+
+    public function getPaidAmountAttribute(): int
+    {
+        $payments = $this->relationLoaded('payments')
+            ? $this->payments
+            : $this->payments()->get();
+
+        return (int) $payments->where('status', DuePayment::VERIFIED)->sum('amount');
+    }
+
+    public function getRemainingAmountAttribute(): int
+    {
+        return max(0, $this->amount - $this->paid_amount);
+    }
+
+    public function getStatusAttribute(): string
+    {
+        if ($this->paid_amount >= $this->amount) {
+            return self::PAID;
+        }
+
+        if ($this->due_date && $this->due_date->lt(today())) {
+            return self::OVERDUE;
+        }
+
+        return self::UNPAID;
+    }
+
+    public function getStatusLabelAttribute(): string
+    {
+        return self::STATUS_LABEL[$this->status];
     }
 }
