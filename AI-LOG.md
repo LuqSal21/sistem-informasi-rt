@@ -261,3 +261,9 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait — `README.md`.
 - Bantuan AI dan pemakaian — Memperbarui satu kalimat deskripsi `IuranPaymentTest` agar mencerminkan perilaku aktual (penolakan cicilan, bukan dukungannya).
 - Verifikasi — Perubahan dokumentasi saja, tidak ada perubahan kode; `php artisan test` tidak dijalankan ulang karena tidak relevan.
+
+### 2026-12-12 · Luqman · #27 · Claude Code
+- Inti permintaan — Tidak ada satu peran pun yang secara default bisa menautkan akun warga ke properti lewat UI: Bendahara bisa kelola properti tapi tidak punya akses menu "Kelola Pengguna" (tempat field `property_id` berada, lihat issue #26), sementara Ketua RT bisa kelola akun tapi tidak punya izin `properti.kelola` untuk memuat daftar kavling di dropdown-nya.
+- Kode terkait — `config/rt.php`, `README.md`.
+- Bantuan AI dan pemakaian — Menambahkan `properti.kelola` ke izin bawaan peran `ketua_rt` di `matriks_izin`, karena Ketua RT memang pemegang izin `pengguna.kelola` yang jadi satu-satunya tempat penautan akun-properti. Memperbarui tabel matriks izin di README agar sesuai.
+- Verifikasi — `php artisan test` lulus 58 tes, 613 assertion setelah perubahan izin.

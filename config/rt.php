@@ -53,7 +53,7 @@ return [
         'warga' => [],
         'ketua_rt' => [
             'berita.kelola', 'pengumuman.kelola', 'agenda.kelola', 'konten.kelola',
-            'keuangan.lihat', 'pengaduan.kelola', 'pengguna.kelola', 'audit.lihat',
+            'keuangan.lihat', 'pengaduan.kelola', 'pengguna.kelola', 'audit.lihat', 'properti.kelola',
         ],
         'bendahara' => [
             'keuangan.lihat', 'transaksi.catat', 'transaksi.ubah', 'keuangan.atur',
