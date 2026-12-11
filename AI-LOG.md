@@ -273,3 +273,9 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait — `config/rt.php`, `README.md`.
 - Bantuan AI dan pemakaian — Menambahkan `properti.kelola` ke izin bawaan peran `ketua_rt` di `matriks_izin`, karena Ketua RT memang pemegang izin `pengguna.kelola` yang jadi satu-satunya tempat penautan akun-properti. Memperbarui tabel matriks izin di README agar sesuai.
 - Verifikasi — `php artisan test` lulus 58 tes, 613 assertion setelah perubahan izin.
+
+### 2026-12-12 · Luqman · #28 · Claude Code
+- Inti permintaan — Penerbitan tagihan iuran per kavling (`IuranTagihanController::opsi()`/`store()`) mensyaratkan kavling punya minimal satu akun warga tertaut (`warga_id` wajib diisi dari daftar `property.users`); kavling tanpa akun tertaut tidak bisa ditagih sama sekali, tapi hal ini tidak terlihat di halaman "Data Rumah/Kavling" sampai bendahara mencoba menerbitkan tagihan dan gagal.
+- Kode terkait — `app/Http/Controllers/Api/V1/Admin/PropertiController.php`, `public/js/pages/admin/properti.js`.
+- Bantuan AI dan pemakaian — Menambahkan hitungan akun warga tertaut (`withCount`) ke response `PropertiController::index()`, lalu menambahkan kolom badge peringatan ("Belum ada akun tertaut" / "N akun tertaut") di tabel Data Rumah/Kavling, plus keterangan di subtitle halaman.
+- Verifikasi — Diuji di browser: SPR A-03 (sudah ditautkan akun `alex` sebelumnya) tampil badge hijau "1 akun tertaut", SPR A-45 tampil badge merah "Belum ada akun tertaut". `php artisan test` lulus 58 tes, 613 assertion. `node --check` bersih untuk `properti.js`.
