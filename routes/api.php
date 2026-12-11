@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\Admin\PengaturanController;
 use App\Http\Controllers\Api\V1\Admin\PenggunaController;
 use App\Http\Controllers\Api\V1\Admin\PengumumanController as AdminPengumumanController;
 use App\Http\Controllers\Api\V1\Admin\PengurusController;
+use App\Http\Controllers\Api\V1\Admin\PropertiController;
 use App\Http\Controllers\Api\V1\Admin\SaldoAwalController;
 use App\Http\Controllers\Api\V1\Admin\TransaksiController;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
@@ -105,6 +106,13 @@ Route::prefix('v1')->group(function () {
 
         Route::prefix('admin')->where(['id' => '[0-9]+'])->middleware('peran:pengurus')->group(function () {
             Route::get('dashboard', [DashboardController::class, 'index']);
+
+            Route::prefix('properti')->middleware(['fitur:properti', 'izin:properti.kelola'])->group(function () {
+                Route::get('/', [PropertiController::class, 'index']);
+                Route::post('/', [PropertiController::class, 'store']);
+                Route::put('{id}', [PropertiController::class, 'update'])->whereNumber('id');
+                Route::delete('{id}', [PropertiController::class, 'destroy'])->whereNumber('id');
+            });
 
             Route::prefix('iuran')->middleware('izin:iuran.kelola')->group(function () {
                 Route::get('aturan', [IuranAturanController::class, 'index']);
