@@ -220,6 +220,12 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Bantuan AI dan pemakaian — Mengubah `tagihanFields` agar setiap pasangan kavling-akun jadi pilihan tersendiri (`flatMap` atas seluruh `p.warga`, bukan cuma elemen pertama), dengan keterangan saat satu kavling punya lebih dari satu akun.
 - Verifikasi — `node --check` bersih untuk `tagihan.js`. `php artisan test` lulus 52 tes, 590 assertion (tidak ada perubahan backend; `buatTagihan` sudah menangani kavling yang sama dipilih dua kali sebagai "dilewati" karena tagihan per kavling-periode bersifat unik).
 
+### 2026-12-11 · Luqman · #50 · Claude Code
+- Inti permintaan — Kerjakan issue #50: belum ada endpoint admin untuk mengelola data `Property` (rumah/kavling), padahal tabel, model, dan permission `properti.kelola` sudah ada sejak awal, dan fitur iuran per-properti bergantung padanya.
+- Kode terkait — `app/Http/Controllers/Api/V1/Admin/PropertiController.php` (baru), `app/Models/Property.php` (tambah relasi `dues()`), `routes/api.php`, `tests/Feature/PropertiTest.php` (baru).
+- Bantuan AI dan pemakaian — Menambahkan CRUD `PropertiController` (index/store/update/destroy) dengan validasi kode unik dan larangan jumlah kamar untuk kavling kosong. Rute digerbangi middleware `fitur:properti` (`EnsureFeatureEnabled`, sudah ada sejak awal tapi belum pernah dipakai di rute mana pun) dan `izin:properti.kelola`. Riwayat tarif (`property_due_histories`) sudah otomatis tercatat lewat event `created`/`updated` pada model `Property` yang sudah ada sebelumnya, jadi controller tidak perlu menanganinya manual. Hapus ditolak bila kavling sudah terhubung akun warga atau tagihan.
+- Verifikasi — `php artisan test` lulus 58 tes, 613 assertion (6 tes baru: flag modul + izin, pembuatan dan riwayat tarif, kode unik, larangan jumlah kamar untuk kosong, update ke status kosong menghapus riwayat kamar, serta hapus yang ditolak bila sudah terhubung). `php -l` bersih untuk seluruh file PHP yang diubah.
+
 ### 2026-12-11 · Luqman · #22 · Claude Code
 - Inti permintaan — Saat menyinkronkan folder lokal `sistem-informasi-rt` ke `main` dan menjalankan `php artisan migrate` di MySQL (bukan SQLite yang dipakai test suite), migrasi `scope_dues_to_property_period` gagal: MySQL menolak drop index komposit `dues_user_id_due_rule_id_period_unique` karena masih dipakai sebagai satu-satunya index pendukung foreign key `user_id`.
 - Kode terkait — `database/migrations/2026_12_06_000002_scope_dues_to_property_period.php`.
