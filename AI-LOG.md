@@ -261,3 +261,9 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait — `README.md`.
 - Bantuan AI dan pemakaian — Memperbarui satu kalimat deskripsi `IuranPaymentTest` agar mencerminkan perilaku aktual (penolakan cicilan, bukan dukungannya).
 - Verifikasi — Perubahan dokumentasi saja, tidak ada perubahan kode; `php artisan test` tidak dijalankan ulang karena tidak relevan.
+
+### 2026-12-12 · Luqman · #26 · Claude Code
+- Inti permintaan — Tidak ada cara menautkan akun warga ke properti (`users.property_id`) lewat antarmuka; backend sudah mendukung dan tervalidasi (`PenggunaController::aturan()`), tapi form "Kelola Pengguna" di frontend tidak pernah menyertakan field-nya, sehingga hanya bisa diisi lewat panggilan API langsung.
+- Kode terkait — `public/js/pages/admin/pengguna.js`.
+- Bantuan AI dan pemakaian — Menambahkan pengambilan daftar properti (`GET /admin/properti?per_page=100`) di `prepare()`, lalu menambahkan field dropdown "Rumah/kavling" (`property_id`) ke form tambah/ubah akun. Field disembunyikan bila akun yang login tidak punya izin `properti.kelola` sehingga daftar kavling gagal dimuat (403), alih-alih menampilkan dropdown kosong yang membingungkan.
+- Verifikasi — Diuji langsung di browser dengan akun Ketua RT (ditambah izin `properti.kelola` sementara untuk pengujian, lalu dikembalikan semula): dropdown menampilkan daftar kavling, memilih kavling dan menyimpan berhasil, dikonfirmasi lewat `tinker` bahwa `property_id` tersimpan benar di database. `node --check` bersih untuk `pengguna.js`. Tidak ada perubahan backend, `php artisan test` tidak dijalankan ulang.
