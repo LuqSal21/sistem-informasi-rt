@@ -414,8 +414,15 @@ document.addEventListener("input", (e) => {
 setInterval(() => { if (App.route && App.route.page === "home" && !Modal.isOpen() && typeof setHeroSlide === "function") setHeroSlide(App.heroSlide + 1); }, 5000);
 
 window.addEventListener("hashchange", onRoute);
-(async function init() {
+async function init() {
   await Auth.restore();
   loadProfil();
   await onRoute();
-})();
+}
+// Tunggu semua skrip modul halaman (dimuat setelah app.js) terdaftar ke Pages
+// sebelum merender rute pertama kali, agar beranda tidak kosong saat dibuka langsung.
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", init);
+} else {
+  init();
+}

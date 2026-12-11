@@ -231,3 +231,9 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait — `database/migrations/2026_12_06_000002_scope_dues_to_property_period.php`.
 - Bantuan AI dan pemakaian — Menambahkan index tunggal pada `user_id` sebelum drop index komposit di `up()`, dan menghapusnya kembali setelah index komposit dipulihkan di `down()`.
 - Verifikasi — `php artisan migrate:fresh` berhasil penuh di MySQL lokal (`rt007`). `php artisan test` (SQLite) tetap lulus 52 tes, 590 assertion. Ini menegaskan kebutuhan Issue #22 (uji penerimaan dengan MySQL asli) karena bug ini tidak akan pernah ketahuan lewat test suite yang memakai SQLite saja.
+
+### 2026-12-11 · Luqman · #22 · Claude Code
+- Inti permintaan — Beranda publik kosong saat URL dibuka langsung di server lokal, baru tampil normal setelah klik nav. Penyebabnya race condition di `public/js/app.js`: IIFE `init()` langsung jalan begitu `app.js` dieksekusi, padahal skrip halaman (`js/pages/publik/beranda.js`, dll.) yang mendaftarkan `Pages["home"]` dimuat setelahnya di `index.html`; `await Auth.restore()` yang selesai cepat (tanpa token tersimpan) membuat `onRoute()` sempat jalan sebelum semua modul halaman terdaftar.
+- Kode terkait — `public/js/app.js`.
+- Bantuan AI dan pemakaian — Menunda `init()` sampai event `DOMContentLoaded` (langsung jalan bila dokumen sudah selesai dimuat), memastikan seluruh skrip modul halaman sudah terdaftar ke `Pages` sebelum render rute pertama kali.
+- Verifikasi — Diverifikasi langsung di browser lewat server lokal (`php artisan serve`/Laragon): beranda kini merender penuh (hero banner, tentang kami, berita, laporan keuangan) pada pemuatan pertama tanpa perlu klik navigasi. `php artisan test` tetap lulus 58 tes, 613 assertion (tidak ada perubahan backend).
