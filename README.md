@@ -60,7 +60,7 @@ Cocokkan draf ini dengan mitra. Izin efektif pengurus berasal dari `config/rt.ph
 | --- | --- |
 | Tamu | Akses halaman publik. |
 | Warga | Akses akun sendiri dan area warga saat modul tersedia. |
-| Ketua RT | Kelola berita, pengumuman, agenda, konten, pengaduan dan akun. Lihat keuangan dan audit. |
+| Ketua RT | Kelola berita, pengumuman, agenda, konten, pengaduan, akun, dan properti (termasuk menautkan akun warga ke kavling). Lihat keuangan dan audit. |
 | Bendahara | Lihat keuangan, catat serta ubah transaksi, atur keuangan, dan kelola iuran, data warga, serta properti. |
 | Sekretaris | Kelola berita, pengumuman, agenda, konten, dan pengaduan. |
 | Petugas | Izin pengelolaan diberikan per akun. |
