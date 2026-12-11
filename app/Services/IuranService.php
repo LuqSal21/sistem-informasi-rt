@@ -324,4 +324,21 @@ class IuranService
             'updated_by' => $oleh->id,
         ]);
     }
+
+    public function ringkasanAkun(User $akun): array
+    {
+        $tagihan = Due::with('payments')->where('property_id', $akun->property_id)->whereNotNull('property_id')->get();
+
+        if ($tagihan->isEmpty()) {
+            return ['tersedia' => false, 'pesan' => self::PESAN_KOSONG];
+        }
+
+        return [
+            'tersedia' => true,
+            'jumlah_tagihan' => $tagihan->count(),
+            'lunas' => $tagihan->where('status', Due::PAID)->count(),
+            'menunggak' => $tagihan->where('status', Due::OVERDUE)->count(),
+            'total_sisa' => (int) $tagihan->sum('remaining_amount'),
+        ];
+    }
 }

@@ -80,7 +80,8 @@ class IuranBillingTest extends TestCase
         Sanctum::actingAs($warga);
 
         $this->getJson('/api/v1/warga/iuran')->assertOk()
-            ->assertJsonPath('data', [])
+            ->assertJsonPath('data.tagihan', [])
+            ->assertJsonPath('data.ringkasan.tersedia', false)
             ->assertJsonPath('pesan', 'Data iuran belum tersedia.');
 
         $aturan = $this->buatAturan();
@@ -134,12 +135,15 @@ class IuranBillingTest extends TestCase
 
         $this->getJson('/api/v1/warga/iuran')->assertOk()
             ->assertJsonPath('pesan', null)
-            ->assertJsonCount(2, 'data')
-            ->assertJsonPath('data.0.status', Due::PAID)
-            ->assertJsonPath('data.0.dibayar', 100000)
-            ->assertJsonPath('data.1.status', Due::OVERDUE)
-            ->assertJsonPath('data.1.dibayar', 20000)
-            ->assertJsonPath('data.1.sisa', 80000);
+            ->assertJsonCount(2, 'data.tagihan')
+            ->assertJsonPath('data.tagihan.0.status', Due::PAID)
+            ->assertJsonPath('data.tagihan.0.dibayar', 100000)
+            ->assertJsonPath('data.tagihan.1.status', Due::OVERDUE)
+            ->assertJsonPath('data.tagihan.1.dibayar', 20000)
+            ->assertJsonPath('data.tagihan.1.sisa', 80000)
+            ->assertJsonPath('data.ringkasan.tersedia', true)
+            ->assertJsonPath('data.ringkasan.jumlah_tagihan', 2)
+            ->assertJsonPath('data.pembayaran.blok', 'B-01');
     }
 
     public function test_responsible_account_must_belong_to_the_selected_property(): void

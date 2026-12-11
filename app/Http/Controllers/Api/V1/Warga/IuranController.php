@@ -5,14 +5,16 @@ namespace App\Http\Controllers\Api\V1\Warga;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\DuePaymentResource;
 use App\Http\Resources\DueResource;
+use App\Http\Resources\DueRuleResource;
 use App\Models\Due;
+use App\Models\DueRule;
 use App\Services\IuranService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class IuranController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(Request $request, IuranService $iuran): JsonResponse
     {
         $propertyId = $request->user()->property_id;
         $tagihan = $propertyId
@@ -23,7 +25,19 @@ class IuranController extends Controller
             : collect();
 
         return response()->json([
-            'data' => DueResource::collection($tagihan),
+            'data' => [
+                'ringkasan' => $iuran->ringkasanAkun($request->user()),
+                'aturan' => DueRuleResource::collection(DueRule::where('is_active', true)->get()),
+                'tagihan' => DueResource::collection($tagihan),
+                'pembayaran' => [
+                    'bank' => config('rt.keuangan.bank'),
+                    'rekening' => config('rt.keuangan.rekening'),
+                    'atas_nama' => config('rt.keuangan.atas_nama'),
+                    'qris_url' => config('rt.keuangan.qris_url'),
+                    'whatsapp' => config('rt.keuangan.whatsapp_bendahara'),
+                    'blok' => $request->user()->property?->code,
+                ],
+            ],
             'pesan' => $tagihan->isEmpty() ? IuranService::PESAN_KOSONG : null,
         ]);
     }

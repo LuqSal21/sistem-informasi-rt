@@ -45,11 +45,12 @@ class IuranPaymentTest extends TestCase
             ->assertJsonPath('data.bukti_url', null);
 
         $this->getJson('/api/v1/warga/iuran')->assertOk()
-            ->assertJsonPath('data.0.status', Due::UNPAID)
-            ->assertJsonPath('data.0.dibayar', 0)
-            ->assertJsonPath('data.0.sisa', 100000)
-            ->assertJsonPath('data.0.pembayaran.0.status', DuePayment::PENDING)
-            ->assertJsonMissingPath('data.0.pembayaran.0.proof_path');
+            ->assertJsonPath('data.tagihan.0.status', Due::UNPAID)
+            ->assertJsonPath('data.tagihan.0.dibayar', 0)
+            ->assertJsonPath('data.tagihan.0.sisa', 100000)
+            ->assertJsonPath('data.tagihan.0.ada_pembayaran_menunggu', true)
+            ->assertJsonPath('data.tagihan.0.pembayaran.0.status', DuePayment::PENDING)
+            ->assertJsonMissingPath('data.tagihan.0.pembayaran.0.proof_path');
 
         $this->assertDatabaseHas('due_payments', [
             'due_id' => $tagihan->id,

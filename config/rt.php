@@ -15,6 +15,11 @@ return [
     */
     'keuangan' => [
         'bukti_terlihat_warga' => (bool) env('RT_BUKTI_TERLIHAT_WARGA', false),
+        'bank' => env('RT_BANK_NAMA'),
+        'rekening' => env('RT_BANK_REKENING'),
+        'atas_nama' => env('RT_BANK_ATAS_NAMA'),
+        'qris_url' => env('RT_QRIS_URL'),
+        'whatsapp_bendahara' => env('RT_WHATSAPP_BENDAHARA'),
     ],
 
     'token_ttl_jam' => (int) env('RT_TOKEN_TTL_JAM', 12),
