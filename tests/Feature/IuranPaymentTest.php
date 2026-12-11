@@ -260,6 +260,117 @@ class IuranPaymentTest extends TestCase
         $this->getJson('/api/v1/admin/iuran/pembayaran')->assertForbidden();
     }
 
+    public function test_petugas_mencatat_pembayaran_langsung_terverifikasi_dan_catat_kas(): void
+    {
+        [$tagihan] = $this->buatTagihan();
+        $kategori = $this->buatKategoriPemasukan();
+        Sanctum::actingAs(User::factory()->create(['role' => 'bendahara']));
+
+        $this->postJson("/api/v1/admin/iuran/tagihan/{$tagihan->id}/pembayaran", [
+            'nominal' => 100000,
+            'tanggal_bayar' => today()->toDateString(),
+            'metode' => 'tunai',
+            'langsung_verifikasi' => true,
+            'kategori_id' => $kategori->id,
+        ])->assertCreated()
+            ->assertJsonPath('data.status', DuePayment::VERIFIED);
+
+        $tagihan->refresh();
+        $this->assertSame(Due::PAID, $tagihan->status);
+        $this->assertDatabaseHas('transactions', [
+            'type' => Transaction::INCOME,
+            'category_id' => $kategori->id,
+            'amount' => 100000,
+        ]);
+    }
+
+    public function test_catat_kas_langsung_hanya_untuk_pembayaran_yang_langsung_terverifikasi(): void
+    {
+        [$tagihan] = $this->buatTagihan();
+        $kategori = $this->buatKategoriPemasukan();
+        Sanctum::actingAs(User::factory()->create(['role' => 'bendahara']));
+
+        $this->postJson("/api/v1/admin/iuran/tagihan/{$tagihan->id}/pembayaran", [
+            'nominal' => 100000,
+            'tanggal_bayar' => today()->toDateString(),
+            'metode' => 'tunai',
+            'kategori_id' => $kategori->id,
+        ])->assertUnprocessable();
+
+        $this->assertDatabaseCount('due_payments', 0);
+    }
+
+    public function test_hapus_tagihan_tanpa_pembayaran_berhasil_tapi_dengan_pembayaran_ditolak(): void
+    {
+        [$tagihan, $warga] = $this->buatTagihan();
+
+        Sanctum::actingAs(User::factory()->create(['role' => 'bendahara']));
+        $this->deleteJson("/api/v1/admin/iuran/tagihan/{$tagihan->id}")->assertOk();
+        $this->assertDatabaseMissing('dues', ['id' => $tagihan->id]);
+
+        [$tagihanLain] = $this->buatTagihan('A-02');
+        Sanctum::actingAs($warga = User::factory()->create([
+            'role' => User::ROLE_WARGA,
+            'property_id' => $tagihanLain->property_id,
+        ]));
+        $this->laporkanTransfer($tagihanLain, 100000);
+
+        Sanctum::actingAs(User::factory()->create(['role' => 'bendahara']));
+        $this->deleteJson("/api/v1/admin/iuran/tagihan/{$tagihanLain->id}")->assertUnprocessable();
+        $this->assertDatabaseHas('dues', ['id' => $tagihanLain->id]);
+    }
+
+    public function test_bayar_beberapa_periode_melunasi_dari_periode_terlama(): void
+    {
+        [$tagihan] = $this->buatTagihan();
+        $tagihanBerikutnya = Due::create([
+            'user_id' => $tagihan->user_id,
+            'property_id' => $tagihan->property_id,
+            'due_rule_id' => $tagihan->due_rule_id,
+            'period' => now()->addMonthNoOverflow()->format('Y-m'),
+            'amount' => 100000,
+            'due_date' => today()->addMonthNoOverflow()->addDays(5),
+        ]);
+        $kategori = $this->buatKategoriPemasukan();
+        Sanctum::actingAs(User::factory()->create(['role' => 'bendahara']));
+
+        $this->postJson("/api/v1/admin/iuran/tagihan/{$tagihan->id}/pembayaran-beberapa", [
+            'nominal' => 200000,
+            'tanggal_bayar' => today()->toDateString(),
+            'metode' => 'tunai',
+            'kategori_id' => $kategori->id,
+        ])->assertCreated()
+            ->assertJsonPath('jumlah_periode', 2);
+
+        $this->assertSame(Due::PAID, $tagihan->fresh()->status);
+        $this->assertSame(Due::PAID, $tagihanBerikutnya->fresh()->status);
+        $this->assertDatabaseCount('transactions', 2);
+    }
+
+    public function test_bayar_beberapa_periode_menolak_nominal_yang_tidak_melunasi_penuh(): void
+    {
+        [$tagihan] = $this->buatTagihan();
+        Due::create([
+            'user_id' => $tagihan->user_id,
+            'property_id' => $tagihan->property_id,
+            'due_rule_id' => $tagihan->due_rule_id,
+            'period' => now()->addMonthNoOverflow()->format('Y-m'),
+            'amount' => 100000,
+            'due_date' => today()->addMonthNoOverflow()->addDays(5),
+        ]);
+        $kategori = $this->buatKategoriPemasukan();
+        Sanctum::actingAs(User::factory()->create(['role' => 'bendahara']));
+
+        $this->postJson("/api/v1/admin/iuran/tagihan/{$tagihan->id}/pembayaran-beberapa", [
+            'nominal' => 150000,
+            'tanggal_bayar' => today()->toDateString(),
+            'metode' => 'tunai',
+            'kategori_id' => $kategori->id,
+        ])->assertUnprocessable()->assertJsonValidationErrors('nominal');
+
+        $this->assertDatabaseCount('due_payments', 0);
+    }
+
     private function buatTagihan(string $kode = 'A-01'): array
     {
         $properti = Property::create(['code' => $kode, 'status' => 'occupied']);

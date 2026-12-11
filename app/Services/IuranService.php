@@ -97,7 +97,9 @@ class IuranService
         Due $tagihan,
         array $data,
         User $oleh,
-        ?UploadedFile $bukti = null
+        ?UploadedFile $bukti = null,
+        bool $langsungVerifikasi = false,
+        ?int $kategoriId = null
     ): DuePayment {
         $proofPath = $bukti?->store('bukti-iuran', 'local');
         if ($bukti && $proofPath === false) {
@@ -105,7 +107,7 @@ class IuranService
         }
 
         try {
-            return DB::transaction(function () use ($tagihan, $data, $oleh, $proofPath) {
+            $pembayaran = DB::transaction(function () use ($tagihan, $data, $oleh, $proofPath) {
                 $due = Due::whereKey($tagihan->id)->lockForUpdate()->firstOrFail();
                 $this->pastikanNominalSesuaiSisa($due, (int) $data['amount'], true);
 
@@ -119,6 +121,10 @@ class IuranService
                     'submitted_by' => $oleh->id,
                 ]);
             });
+
+            return $langsungVerifikasi
+                ? $this->verifikasi($pembayaran, $oleh, $kategoriId)
+                : $pembayaran;
         } catch (Throwable $exception) {
             if ($proofPath && ! Storage::disk('local')->delete($proofPath)) {
                 throw new RuntimeException(
@@ -130,6 +136,86 @@ class IuranService
 
             throw $exception;
         }
+    }
+
+    public function hapusTagihan(Due $tagihan): void
+    {
+        $due = Due::whereKey($tagihan->id)->lockForUpdate()->firstOrFail();
+
+        if ($due->payments()->exists()) {
+            throw ValidationException::withMessages([
+                'tagihan' => ['Tagihan yang sudah memiliki pembayaran tidak dapat dihapus.'],
+            ]);
+        }
+
+        $due->delete();
+    }
+
+    /**
+     * Petugas menerima satu pembayaran tunai yang melunasi beberapa periode tagihan
+     * milik properti yang sama sekaligus. Setiap periode harus lunas penuh, dimulai
+     * dari periode terlama; tidak ada pembayaran sebagian untuk periode mana pun.
+     *
+     * @return array<int, DuePayment>
+     */
+    public function catatBeberapaPeriode(Due $acuan, array $data, User $oleh, int $kategoriId): array
+    {
+        return DB::transaction(function () use ($acuan, $data, $oleh, $kategoriId) {
+            $tagihan = Due::where('property_id', $acuan->property_id)
+                ->orderBy('period')
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->with('payments')
+                ->get();
+
+            $sisaBayar = (int) $data['amount'];
+            $alokasi = [];
+
+            foreach ($tagihan as $due) {
+                if ($due->remaining_amount === 0) {
+                    continue;
+                }
+
+                if ($due->payments->contains('status', DuePayment::PENDING)) {
+                    throw ValidationException::withMessages([
+                        'nominal' => ["Ada pembayaran menunggu verifikasi pada periode {$due->period}."],
+                    ]);
+                }
+
+                if ($sisaBayar < $due->remaining_amount) {
+                    throw ValidationException::withMessages([
+                        'nominal' => ['Nominal harus melunasi setiap periode secara penuh, dimulai dari periode terlama.'],
+                    ]);
+                }
+
+                $alokasi[] = [$due, $due->remaining_amount];
+                $sisaBayar -= $due->remaining_amount;
+
+                if ($sisaBayar === 0) {
+                    break;
+                }
+            }
+
+            if ($sisaBayar !== 0 || ! $alokasi) {
+                throw ValidationException::withMessages([
+                    'nominal' => ['Nominal tidak sesuai dengan tagihan yang tersisa.'],
+                ]);
+            }
+
+            $hasil = [];
+            foreach ($alokasi as [$due, $jumlah]) {
+                $hasil[] = $this->catatPembayaran(
+                    $due,
+                    [...$data, 'amount' => $jumlah],
+                    $oleh,
+                    null,
+                    true,
+                    $kategoriId
+                );
+            }
+
+            return $hasil;
+        });
     }
 
     public function verifikasi(DuePayment $pembayaran, User $oleh, ?int $kategoriId = null): DuePayment

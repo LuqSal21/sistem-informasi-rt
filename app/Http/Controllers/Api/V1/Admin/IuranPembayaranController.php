@@ -48,7 +48,23 @@ class IuranPembayaranController extends Controller
             'metode' => ['required', 'in:tunai,transfer'],
             'referensi' => ['nullable', 'string', 'max:150'],
             'bukti' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
+            'langsung_verifikasi' => ['sometimes', 'boolean'],
+            'kategori_id' => ['nullable', 'integer', 'exists:transaction_categories,id'],
         ]);
+
+        $langsung = $request->boolean('langsung_verifikasi');
+        $kategoriId = $data['kategori_id'] ?? null;
+
+        abort_if(
+            $kategoriId && ! $langsung,
+            422,
+            'Pencatatan ke kas hanya untuk pembayaran yang langsung terverifikasi.'
+        );
+        abort_if(
+            $kategoriId && ! $request->user()->hasPermission('transaksi.catat'),
+            403,
+            'Anda tidak berizin mencatat transaksi.'
+        );
 
         $pembayaran = $this->iuran->catatPembayaran(
             Due::findOrFail($id),
@@ -59,7 +75,9 @@ class IuranPembayaranController extends Controller
                 'reference' => $data['referensi'] ?? null,
             ],
             $request->user(),
-            $request->file('bukti')
+            $request->file('bukti'),
+            $langsung,
+            $kategoriId
         );
 
         return (new DuePaymentResource($pembayaran))->response()->setStatusCode(201);
