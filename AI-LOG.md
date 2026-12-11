@@ -213,3 +213,9 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait — `public/js/pages/admin/iuran/index.js`.
 - Bantuan AI dan pemakaian — Menghapus tab "Arsip" beserta `arsipIuranView`/`Actions['iu-arsip']` dan panggilan `Api.get('/admin/iuran/arsip')` dari `load()`, karena backend-nya belum ada dan terkait topik import data historis yang masih ditunda. Tab Tagihan dan Menunggu Verifikasi tidak diubah.
 - Verifikasi — `node --check` bersih untuk `index.js`. `php artisan test` lulus 52 tes, 590 assertion (tidak ada perubahan backend).
+
+### 2026-12-11 · Luqman · #11 · Claude Code
+- Inti permintaan — Luqman mengonfirmasi satu kavling bisa terhubung ke lebih dari satu akun warga (mis. pemilik dan penyewa saat dikontrakkan); skema (`Property::users()` hasMany) dan `IuranService::buatTagihan` sudah mendukung ini, tapi dropdown "Buat Tagihan" di frontend cuma mengambil akun pertama (`p.warga[0]`) sehingga akun lain di kavling yang sama tersembunyi.
+- Kode terkait — `public/js/pages/admin/iuran/tagihan.js`.
+- Bantuan AI dan pemakaian — Mengubah `tagihanFields` agar setiap pasangan kavling-akun jadi pilihan tersendiri (`flatMap` atas seluruh `p.warga`, bukan cuma elemen pertama), dengan keterangan saat satu kavling punya lebih dari satu akun.
+- Verifikasi — `node --check` bersih untuk `tagihan.js`. `php artisan test` lulus 52 tes, 590 assertion (tidak ada perubahan backend; `buatTagihan` sudah menangani kavling yang sama dipilih dua kali sebagai "dilewati" karena tagihan per kavling-periode bersifat unik).
