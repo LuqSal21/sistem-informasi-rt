@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\DuePayment;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -30,6 +31,7 @@ class DueResource extends JsonResource
             'sisa' => $this->remaining_amount,
             'status' => $this->status,
             'status_label' => $this->status_label,
+            'ada_pembayaran_menunggu' => $this->whenLoaded('payments', fn () => $this->payments->contains('status', DuePayment::PENDING)),
             'pembayaran' => $this->whenLoaded('payments', fn () => DuePaymentResource::collection($this->payments)),
         ];
     }
