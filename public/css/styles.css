@@ -3208,7 +3208,7 @@ td small {
 .news-index {
   position: absolute;
   right: 18px;
-  top: 17px;
+  bottom: 18px;
   color: #cbd2df;
   font: 700 12px "Plus Jakarta Sans";
 }

@@ -17,6 +17,8 @@ class PropertiController extends Controller
             ->withCount(['users as akun_tertaut_count' => fn ($query) => $query->where('role', 'warga')])
             ->when($request->query('status'), fn ($query, $status) => $query->where('status', $status))
             ->when($request->query('q'), fn ($query, $kode) => $query->where('code', 'like', "%{$kode}%"))
+            ->when($request->query('akun') === 'terkait', fn ($query) => $query->whereHas('users', fn ($q) => $q->where('role', 'warga')))
+            ->when($request->query('akun') === 'belum', fn ($query) => $query->whereDoesntHave('users', fn ($q) => $q->where('role', 'warga')))
             ->orderBy('code')
             ->paginate($this->perHalaman($request, 30));
 

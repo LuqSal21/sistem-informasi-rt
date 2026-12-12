@@ -113,7 +113,7 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 
 /* ----- kartu berita ----- */
 .post-card { background: #fff; border: 1px solid var(--line); padding: 22px; min-height: 245px; display: flex; flex-direction: column; position: relative; }
-.post-card .news-index { position: absolute; right: 18px; top: 17px; color: #d5d9e1; font: 700 11px "Plus Jakarta Sans"; }
+.post-card .news-index { position: absolute; right: 18px; bottom: 18px; color: #d5d9e1; font: 700 11px "Plus Jakarta Sans"; }
 .post-card h3 { color: var(--navy); font-size: 16px; line-height: 1.45; margin-top: 18px; }
 .post-card p { color: var(--muted); font-size: 12px; line-height: 1.65; margin: 10px 0; }
 .post-card .text-link { margin-top: auto; align-self: flex-start; }
@@ -158,7 +158,8 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .list-plain { padding: 6px 12px 14px; }
 .list-row { display: grid; grid-template-columns: 38px 1fr auto; gap: 12px; align-items: center; width: 100%; border: 0; background: none; text-align: left; padding: 11px 8px; border-top: 1px solid #eef0f3; color: inherit; }
 button.list-row:hover { background: #fafbfc; }
-.list-row > span { width: 36px; height: 36px; border-radius: 50%; background: #eef1f7; color: var(--navy); display: grid; place-items: center; }
+.list-row > span:not(.badge) { width: 36px; height: 36px; border-radius: 50%; background: #eef1f7; color: var(--navy); display: grid; place-items: center; }
+.list-row > .badge { flex-shrink: 0; }
 .list-row strong { display: block; color: var(--navy); font-size: 13px; }
 .list-row small { color: var(--muted); font-size: 11px; }
 .rule-panel { margin-bottom: 16px; }
