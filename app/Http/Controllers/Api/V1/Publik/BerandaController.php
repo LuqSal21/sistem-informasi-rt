@@ -23,6 +23,8 @@ class BerandaController extends Controller
         return response()->json([
             'data' => [
                 'hero' => $data['hero'],
+                'hero2' => $data['hero2'],
+                'hero3' => $data['hero3'],
                 'logo_url' => $data['logo_url'],
                 'sambutan_ketua' => $data['sambutan_ketua'],
                 'deskripsi' => $data['deskripsi'],

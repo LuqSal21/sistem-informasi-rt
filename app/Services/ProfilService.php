@@ -21,6 +21,10 @@ class ProfilService
         'profil.misi.*.teks' => 'required|string|max:1000',
         'profil.hero_judul' => 'nullable|string|max:150',
         'profil.hero_teks' => 'nullable|string|max:500',
+        'profil.hero2_judul' => 'nullable|string|max:150',
+        'profil.hero2_teks' => 'nullable|string|max:500',
+        'profil.hero3_judul' => 'nullable|string|max:150',
+        'profil.hero3_teks' => 'nullable|string|max:500',
         'kontak' => 'sometimes|array',
         'kontak.alamat' => 'nullable|string|max:500',
         'kontak.telepon' => 'nullable|string|max:30',
@@ -36,20 +40,31 @@ class ProfilService
     ];
 
     public const KUNCI = [
-        'profil.sambutan_ketua', 'profil.deskripsi', 'profil.visi', 'profil.misi', 'profil.hero_judul', 'profil.hero_teks',
+        'profil.sambutan_ketua', 'profil.deskripsi', 'profil.visi', 'profil.misi',
+        'profil.hero_judul', 'profil.hero_teks', 'profil.hero2_judul', 'profil.hero2_teks', 'profil.hero3_judul', 'profil.hero3_teks',
         'kontak.alamat', 'kontak.telepon', 'kontak.email', 'kontak.maps_url',
         'demografi.dipublikasikan', 'demografi.jumlah_kk', 'demografi.kategori',
     ];
 
     public function publik(): array
     {
-        $s = Setting::ambilBanyak([...self::KUNCI, 'profil.logo_path', 'profil.hero_path']);
+        $s = Setting::ambilBanyak([...self::KUNCI, 'profil.logo_path', 'profil.hero_path', 'profil.hero2_path', 'profil.hero3_path']);
 
         return [
             'hero' => [
                 'judul' => $s['profil.hero_judul'],
                 'teks' => $s['profil.hero_teks'],
                 'gambar_url' => $this->url($s['profil.hero_path']),
+            ],
+            'hero2' => [
+                'judul' => $s['profil.hero2_judul'],
+                'teks' => $s['profil.hero2_teks'],
+                'gambar_url' => $this->url($s['profil.hero2_path']),
+            ],
+            'hero3' => [
+                'judul' => $s['profil.hero3_judul'],
+                'teks' => $s['profil.hero3_teks'],
+                'gambar_url' => $this->url($s['profil.hero3_path']),
             ],
             'logo_url' => $this->url($s['profil.logo_path']),
             'sambutan_ketua' => $s['profil.sambutan_ketua'],
@@ -69,7 +84,7 @@ class ProfilService
     /** Admin: nilai mentah, termasuk yang belum dipublikasikan. */
     public function semua(): array
     {
-        $s = Setting::ambilBanyak([...self::KUNCI, 'profil.logo_path', 'profil.hero_path']);
+        $s = Setting::ambilBanyak([...self::KUNCI, 'profil.logo_path', 'profil.hero_path', 'profil.hero2_path', 'profil.hero3_path']);
         $hasil = [];
 
         foreach (self::KUNCI as $kunci) {
@@ -78,6 +93,8 @@ class ProfilService
 
         $hasil['profil']['logo_url'] = $this->url($s['profil.logo_path']);
         $hasil['profil']['hero_url'] = $this->url($s['profil.hero_path']);
+        $hasil['profil']['hero2_url'] = $this->url($s['profil.hero2_path']);
+        $hasil['profil']['hero3_url'] = $this->url($s['profil.hero3_path']);
 
         return $hasil;
     }

@@ -9,7 +9,9 @@
   const KT = {
     profil: { label: "Profil & Sambutan", group: "profil", fields: [
       { name: "sambutan_ketua", label: "Sambutan Ketua RT", type: "textarea", rows: 5, max: 5000 }, { name: "deskripsi", label: "Deskripsi lingkungan (Tentang Kami)", type: "textarea", rows: 6, max: 10000 },
-      { name: "hero_judul", label: "Judul banner beranda (slide pertama)", max: 150 }, { name: "hero_teks", label: "Teks banner beranda", type: "textarea", rows: 2, max: 500 } ] },
+      { name: "hero_judul", label: "Judul banner beranda (slide 1)", max: 150 }, { name: "hero_teks", label: "Teks banner beranda (slide 1)", type: "textarea", rows: 2, max: 500 },
+      { name: "hero2_judul", label: "Judul banner beranda (slide 2)", max: 150 }, { name: "hero2_teks", label: "Teks banner beranda (slide 2)", type: "textarea", rows: 2, max: 500 },
+      { name: "hero3_judul", label: "Judul banner beranda (slide 3)", max: 150 }, { name: "hero3_teks", label: "Teks banner beranda (slide 3)", type: "textarea", rows: 2, max: 500 } ] },
     visimisi: { label: "Visi & Misi", group: "profil", fields: [{ name: "visi", label: "Visi", type: "textarea", rows: 3, max: 1000 }], reps: ["misi"] },
     kontak: { label: "Kontak & Lokasi", group: "kontak", fields: [
       { name: "alamat", label: "Alamat resmi", type: "textarea", rows: 2, max: 500 }, { name: "telepon", label: "Telepon resmi", max: 30 }, { name: "email", label: "Email resmi", type: "email", max: 150 },
@@ -59,7 +61,8 @@
         const box = (jenis, label, url) => '<section class="panel pad"><h3>' + label + "</h3>" + (url ? '<img class="media-preview" src="' + esc(url) + '" alt="' + label + '" />' : '<p class="muted-note">Belum ada berkas diunggah.</p>') +
           '<form data-form="konten-media" data-jenis="' + jenis + '" novalidate><div class="form-error" role="alert" hidden></div>' + formHTML([{ name: "berkas", label: "Pilih gambar baru", type: "file", required: true, accept: "image/jpeg,image/png,image/webp", mime: ["image/jpeg", "image/png", "image/webp"], maxSizeKb: 3072, help: "JPG/PNG/WEBP, maksimal 3 MB. Gunakan berkas resmi dari mitra." }]) +
           '<button class="btn btn-navy" type="submit" style="margin-top:14px">Unggah ' + label.toLowerCase() + "</button></form></section>";
-        body = '<div class="two-col-form">' + box("logo", "Logo RT / Perumahan", d.profil.logo_url) + box("hero", "Gambar banner beranda (slide pertama)", d.profil.hero_url) + "</div>";
+        body = '<div class="two-col-form">' + box("logo", "Logo RT / Perumahan", d.profil.logo_url) + box("hero", "Gambar banner beranda (slide 1)", d.profil.hero_url) +
+          box("hero2", "Gambar banner beranda (slide 2)", d.profil.hero2_url) + box("hero3", "Gambar banner beranda (slide 3)", d.profil.hero3_url) + "</div>";
       } else {
         const src = d[tab.group] || {};
         body = '<section class="panel pad"><form data-form="konten-form" data-tab="' + kt.tab + '" novalidate><div class="form-error" role="alert" hidden></div>' + formHTML(tab.fields, src) +
