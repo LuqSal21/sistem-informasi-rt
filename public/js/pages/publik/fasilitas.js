@@ -15,7 +15,7 @@
           ? '<div class="facility-stats">' + grup.map((g) => "<article>" + icon("home", 20) + "<div><span>" + FASILITAS_TIPE[g.t] + "</span><strong>" + g.list.length + "</strong></div></article>").join("") + "</div>" +
             grup.map((g) => '<section class="panel facility-group"><h3>' + FASILITAS_TIPE[g.t] + "</h3>" +
               '<div class="facility-grid">' + g.list.map((f) =>
-                "<article>" + (f.photo_url ? '<div class="facility-photo" style="background-image:url(&quot;' + esc(f.photo_url) + '&quot;)" role="img" aria-label="' + esc(f.name) + '"></div>' : "") +
+                "<article>" + (f.photo_url ? '<div class="facility-photo" style="background-image:url(&quot;' + esc(f.photo_url) + '&quot;);background-position:' + esc(f.photo_position || "center") + '" role="img" aria-label="' + esc(f.name) + '"></div>' : "") +
                 '<div class="facility-info"><small>' + FASILITAS_TIPE[f.type].toUpperCase() + "</small><h3>" + esc(f.name) + "</h3>" + (f.description ? "<p>" + esc(f.description) + "</p>" : "") + "</div></article>").join("") + "</div></section>").join("")
           : emptyLarge("home", "Data fasilitas belum tersedia.", "Daftar fasilitas dan layanan akan tampil setelah pengurus melakukan input dan foto resmi disetujui.")) +
         (k.telepon || k.email

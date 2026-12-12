@@ -37,11 +37,11 @@ class PengaturanController extends Controller
     public function media(Request $request, ProfilService $profil): JsonResponse
     {
         $data = $request->validate([
-            'jenis' => 'required|in:logo,hero',
+            'jenis' => 'required|in:logo,hero,hero2,hero3',
             'berkas' => 'required|image|max:3072',
         ]);
 
-        $kunci = $data['jenis'] === 'logo' ? 'profil.logo_path' : 'profil.hero_path';
+        $kunci = 'profil.'.($data['jenis'] === 'logo' ? 'logo_path' : $data['jenis'].'_path');
         $lama = Setting::ambil($kunci);
 
         $path = $request->file('berkas')->store('profil', 'public');

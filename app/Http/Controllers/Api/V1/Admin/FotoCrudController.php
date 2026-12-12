@@ -84,6 +84,7 @@ abstract class FotoCrudController extends Controller
             'is_published' => 'sometimes|boolean',
             'sort_order' => 'sometimes|integer|min:0|max:65000',
             'foto' => 'nullable|image|max:2048',
+            'photo_position' => ['nullable', 'string', 'regex:/^\d{1,3}% \d{1,3}%$/'],
         ]);
 
         unset($data['foto']);
