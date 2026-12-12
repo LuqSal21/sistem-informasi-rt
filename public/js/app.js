@@ -205,7 +205,7 @@ function appShellHTML() {
   return (
     '<div class="app-shell"><div class="drawer-scrim" data-action="drawer-close" hidden></div>' +
     '<aside class="sidebar" id="sidebar"><div class="sidebar-brand">' +
-    '<button class="brand-button" data-action="go" data-to="/" aria-label="Buka halaman publik">' + brand(true, true, logo) + "</button>" +
+    '<button class="brand-button" data-action="go" data-to="/" aria-label="Buka halaman publik">' + brand(false, true, logo) + "</button>" +
     '<button class="drawer-close" data-action="drawer-close" aria-label="Tutup menu">' + icon("close") + "</button></div>" +
     '<nav class="side-nav" id="side-nav" aria-label="Menu dashboard"></nav>' +
     '<div class="sidebar-bottom">' +
@@ -284,7 +284,7 @@ async function loadProfil() {
   if (hs) hs.innerHTML = publicHeaderHTML();
   if (fs) fs.innerHTML = footerHTML();
   const sb = document.querySelector(".sidebar-brand .brand");
-  if (sb) sb.outerHTML = brand(true, true, App.profil.logo_url);
+  if (sb) sb.outerHTML = brand(false, true, App.profil.logo_url);
   if (App.route && App.route.page === "tentang") App.redraw();
 }
 
