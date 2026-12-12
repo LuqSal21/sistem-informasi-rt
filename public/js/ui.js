@@ -168,9 +168,15 @@ function confirmBox({ title, text, confirmLabel = "Ya, lanjutkan", danger = fals
 /* ------------------------------ FORMULIR ------------------------------ */
 /* Skema field: { name, label, type, required, options, help, max, min, step,
    pattern, patternMsg, rows, accept, value, disabled, hidden, validate(values) } */
-function fieldHTML(f, value) {
+function fieldHTML(f, value, all) {
   const id = "f_" + f.name.replace(/\W/g, "_");
   const v = value !== undefined ? value : f.value;
+
+  if (f.type === "reposition") {
+    const previewUrl = (all && f.previewKey ? all[f.previewKey] : null) || f.previewUrl || null;
+    return '<div class="fld fld-reposition" data-field="' + f.name + '"><span class="field-label">' + esc(f.label || "Atur posisi foto") + "</span>" +
+      repositionerHTML(f.name, previewUrl, f.ratio || "1/1", v, f.linkedTo) + "</div>";
+  }
   const dis = f.disabled ? " disabled" : "";
   const req = f.required ? ' <em class="req" title="wajib diisi">*</em>' : "";
   const help = f.help ? '<small class="fld-help">' + esc(f.help) + "</small>" : "";
@@ -197,7 +203,7 @@ function fieldHTML(f, value) {
       (f.options || []).map((o) => '<option value="' + esc(o.value) + '"' + (String(o.value) === String(v ?? "") ? " selected" : "") + ">" + esc(o.label) + "</option>").join("") +
       "</select>";
   } else if (f.type === "file") {
-    control = '<input id="' + id + '" type="file" name="' + f.name + '" accept="' + (f.accept || "") + '"' + dis + " />";
+    control = '<input id="' + id + '" type="file" name="' + f.name + '" accept="' + (f.accept || "") + '"' + dis + (f.change ? ' data-change="' + f.change + '"' : "") + " />";
   } else if (f.type === "password") {
     control = '<input id="' + id + '" type="password" name="' + f.name + '" autocomplete="new-password"' + attrs + dis + " />";
   } else {
@@ -209,7 +215,7 @@ function fieldHTML(f, value) {
 }
 
 function formHTML(fields, values = {}) {
-  return fields.filter((f) => !f.hidden).map((f) => fieldHTML(f, values[f.name])).join("");
+  return fields.filter((f) => !f.hidden).map((f) => fieldHTML(f, values[f.name], values)).join("");
 }
 
 function readForm(form, fields) {
@@ -459,7 +465,11 @@ function crudPage(cfg) {
   async function openForm(mode, row) {
     const fields = fieldsFor(mode, row);
     const values = {};
-    fields.forEach((f) => { if (row) values[f.name] = cfg.toValue ? cfg.toValue(f.name, row) : row[f.name]; });
+    fields.forEach((f) => {
+      if (!row) return;
+      values[f.name] = cfg.toValue ? cfg.toValue(f.name, row) : row[f.name];
+      if (f.type === "reposition" && f.previewKey) values[f.previewKey] = row[f.previewKey];
+    });
     Modal.open(Modal.head(mode === "create" ? "DATA BARU" : "UBAH DATA", mode === "create" ? cfg.addLabel : cfg.editTitle ? cfg.editTitle(row) : "Ubah data") +
       '<form data-form="' + id + '-form" data-mode="' + mode + '" data-id="' + (row ? row.id : "") + '" novalidate><div class="facility-form"><div class="form-error" role="alert" hidden></div>' +
       formHTML(fields, values) + (cfg.formNote ? '<div class="complaint-privacy">' + icon("shield", 17) + " " + cfg.formNote + "</div>" : "") + "</div>" +
@@ -494,7 +504,21 @@ function crudPage(cfg) {
   if (cfg.actions) Object.entries(cfg.actions).forEach(([name, fn]) => { Actions[id + "-" + name] = (el) => fn(rows().find((r) => String(r.id) === el.dataset.id), el); });
 }
 
-const imgField = (label = "Foto / gambar") => ({ name: "foto", label, type: "file", accept: "image/jpeg,image/png,image/webp", mime: ["image/jpeg", "image/png", "image/webp"], maxSizeKb: 2048, help: "JPG/PNG/WEBP, maksimal 2 MB. Gunakan foto resmi dari lingkungan RT; jangan memakai foto acak." });
+const imgField = (label = "Foto / gambar", change = null) => ({ name: "foto", label, type: "file", accept: "image/jpeg,image/png,image/webp", mime: ["image/jpeg", "image/png", "image/webp"], maxSizeKb: 2048, help: "JPG/PNG/WEBP, maksimal 2 MB. Gunakan foto resmi dari lingkungan RT; jangan memakai foto acak.", change: change || "preview-reposition" });
+const imgPositionField = (name, ratio, previewKey) => ({ name, type: "reposition", ratio, previewKey, linkedTo: "foto", label: "Atur posisi foto" });
+
+/* Kotak geser posisi foto (gaya "reposition cover photo" ala media sosial). imgUrl null = belum ada foto. */
+function repositionerHTML(inputName, imgUrl, ratio, posisi, linkedFileName = null) {
+  const id = "pos_" + inputName.replace(/\W/g, "_");
+  const pos = posisi && /^\d+% \d+%$/.test(posisi) ? posisi : "50% 50%";
+  return (
+    '<div class="repositioner' + (imgUrl ? "" : " is-empty") + '" data-reposition data-input="' + id + '"' +
+    (linkedFileName ? ' data-linked="' + esc(linkedFileName) + '"' : "") + ' style="aspect-ratio:' + ratio + '">' +
+    (imgUrl ? '<img src="' + esc(imgUrl) + '" style="object-position:' + esc(pos) + '" draggable="false" alt="" />' : '<span class="repositioner-empty-text">Belum ada foto</span>') +
+    '<span class="repositioner-hint">Geser untuk atur posisi</span></div>' +
+    '<input type="hidden" id="' + id + '" name="' + esc(inputName) + '" value="' + esc(pos) + '" />'
+  );
+}
 const yesNo = (v, y, n) => badge(v ? y : n, v ? "success" : "neutral");
 const POST_STATUS = [{ value: "draft", label: "Draft (belum tayang)" }, { value: "published", label: "Tayang ke publik" }];
 

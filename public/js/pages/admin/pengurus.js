@@ -12,6 +12,7 @@ crudPage({
     { name: "name", label: "Nama lengkap", required: true, max: 150 }, { name: "position", label: "Jabatan", required: true, max: 100, placeholder: "Contoh: Ketua RT" },
     { name: "sort_order", label: "Urutan tampil", type: "number", required: true, min: 0, maxValue: 65000, value: 0, help: "Angka lebih kecil tampil lebih dulu." },
     { name: "is_published", label: "Tampilkan ke publik", type: "checkbox" }, imgField("Foto pengurus"),
+    imgPositionField("photo_position", "4/3", "photo_url"),
   ],
   formNote: "Nama dan foto pengurus hanya dipublikasikan atas persetujuan yang bersangkutan.",
 });

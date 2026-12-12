@@ -14,6 +14,7 @@ crudPage({
     { name: "description", label: "Deskripsi", type: "textarea", rows: 4, max: 5000 },
     { name: "sort_order", label: "Urutan tampil", type: "number", required: true, min: 0, maxValue: 65000, value: 0 },
     { name: "is_published", label: "Tampilkan ke publik", type: "checkbox" }, imgField("Foto fasilitas"),
+    imgPositionField("photo_position", "3/4", "photo_url"),
   ],
   formNote: "Gunakan foto asli dari lingkungan RT yang telah mendapat izin penggunaan.",
 });

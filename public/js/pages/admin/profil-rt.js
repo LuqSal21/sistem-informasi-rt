@@ -58,11 +58,17 @@
       const tab = KT[kt.tab];
       let body;
       if (kt.tab === "media") {
-        const box = (jenis, label, url) => '<section class="panel pad"><h3>' + label + "</h3>" + (url ? '<img class="media-preview" src="' + esc(url) + '" alt="' + label + '" />' : '<p class="muted-note">Belum ada berkas diunggah.</p>') +
+        const box = (jenis, label, url, posisi, posisiKey) => '<section class="panel pad"><h3>' + label + "</h3>" +
+          (url && posisiKey
+            ? '<form data-form="konten-posisi" data-posisi-key="' + posisiKey + '" novalidate>' + repositionerHTML(posisiKey, url, "2.4/1", posisi) +
+              '<button class="btn btn-white" type="submit" style="margin-top:10px">Simpan posisi</button></form>'
+            : (url ? '<img class="media-preview" src="' + esc(url) + '" alt="' + label + '" />' : '<p class="muted-note">Belum ada berkas diunggah.</p>')) +
           '<form data-form="konten-media" data-jenis="' + jenis + '" novalidate><div class="form-error" role="alert" hidden></div>' + formHTML([{ name: "berkas", label: "Pilih gambar baru", type: "file", required: true, accept: "image/jpeg,image/png,image/webp", mime: ["image/jpeg", "image/png", "image/webp"], maxSizeKb: 3072, help: "JPG/PNG/WEBP, maksimal 3 MB. Gunakan berkas resmi dari mitra." }]) +
           '<button class="btn btn-navy" type="submit" style="margin-top:14px">Unggah ' + label.toLowerCase() + "</button></form></section>";
-        body = '<div class="two-col-form">' + box("logo", "Logo RT / Perumahan", d.profil.logo_url) + box("hero", "Gambar banner beranda (slide 1)", d.profil.hero_url) +
-          box("hero2", "Gambar banner beranda (slide 2)", d.profil.hero2_url) + box("hero3", "Gambar banner beranda (slide 3)", d.profil.hero3_url) + "</div>";
+        body = '<div class="two-col-form">' + box("logo", "Logo RT / Perumahan", d.profil.logo_url) +
+          box("hero", "Gambar banner beranda (slide 1)", d.profil.hero_url, d.profil.hero_posisi, "hero_posisi") +
+          box("hero2", "Gambar banner beranda (slide 2)", d.profil.hero2_url, d.profil.hero2_posisi, "hero2_posisi") +
+          box("hero3", "Gambar banner beranda (slide 3)", d.profil.hero3_url, d.profil.hero3_posisi, "hero3_posisi") + "</div>";
       } else {
         const src = d[tab.group] || {};
         body = '<section class="panel pad"><form data-form="konten-form" data-tab="' + kt.tab + '" novalidate><div class="form-error" role="alert" hidden></div>' + formHTML(tab.fields, src) +
@@ -94,5 +100,16 @@
       App.data = (await Api.post("/admin/pengaturan/media", fd)).data;
     });
     if (ok) { toast("Berkas diunggah", "Tampil pada halaman publik."); loadProfil(); App.redraw(); }
+  };
+  Forms["konten-posisi"] = async (form) => {
+    const key = form.dataset.posisiKey;
+    const val = form.querySelector('input[type="hidden"]').value;
+    const btn = form.querySelector('[type="submit"]');
+    if (btn) { btn.disabled = true; btn.dataset.label = btn.textContent; btn.textContent = "Menyimpan…"; }
+    try {
+      App.data = (await Api.put("/admin/pengaturan", { profil: { [key]: val } })).data;
+      toast("Posisi disimpan", "Banner beranda diperbarui.");
+      App.profil = null; loadProfil(); App.redraw();
+    } catch (e) { toastError(e); } finally { if (btn) { btn.disabled = false; btn.textContent = btn.dataset.label; } }
   };
 }
