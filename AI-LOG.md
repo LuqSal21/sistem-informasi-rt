@@ -190,6 +190,13 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Bantuan AI dan pemakaian — Menghapus pemuatan skrip ganda, mempertahankan kebijakan banner, dan memuat detail terbaru melalui endpoint sesuai peran.
 - Verifikasi — PHPUnit lulus 34 tes dan 460 asersi. Uji DOM dengan simulasi API lulus untuk kirim laporan, validasi, penanganan 422, tanggapan, dan detail terbaru.
 
+### 2026-12-08 · Umum · Codex
+
+- Inti permintaan — Periksa beranda yang kosong saat URL demo dibuka langsung.
+- Kode terkait — `public/js/app.js` dan urutan skrip di `public/index.html`.
+- Bantuan AI dan pemakaian — Menunda inisialisasi rute hingga DOMContentLoaded agar modul halaman sudah terdaftar.
+- Verifikasi — Pemeriksaan sintaks Node dan simulasi inisialisasi rute lulus. Deploy publik belum diuji. **Catatan susulan 2026-12-11**: perbaikan ini belum sepenuhnya menyelesaikan masalah di deploy Railway (`demo-fp`) — versi final yang dipakai adalah dari `main` (lihat entri 2026-12-11 · Luqman · #22 soal beranda kosong), yang menambahkan fallback untuk kasus dokumen sudah selesai dimuat sebelum skrip ini jalan.
+
 ### 2026-12-08 · Safia · #12 · Copilot SDK in VS Code
 - Inti permintaan — Mengimplementasikan laporan, pencatatan, verifikasi, dan penolakan pembayaran iuran parsial dengan bukti privat serta pencatatan pemasukan kas opsional.
 - Kode terkait — `IuranService`, `DuePayment`, resource pembayaran/tagihan, controller dan route iuran warga/pengurus, `IuranPaymentTest`, `README.md`, dan catatan keputusan Issue #10.
@@ -255,6 +262,12 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait — `lang/id/validation.php` (baru).
 - Bantuan AI dan pemakaian — Membuat `lang/id/validation.php` berisi terjemahan standar seluruh aturan validasi Laravel ke bahasa Indonesia, plus peta nama atribut (`attributes`) untuk semua nama field yang dipakai validasi di `app/Http/Controllers/` (kode, alamat, nominal, tanggal_bayar, dll.) agar pesan terbaca natural, bukan nama kolom database mentah.
 - Verifikasi — Diuji ulang dengan `curl` ke server lokal: kode properti duplikat sekarang "kode sudah digunakan." (sebelumnya "The kode has already been taken."), field wajib kosong jadi "kode wajib diisi.", aturan `prohibited_if` jadi "jumlah kamar dilarang diisi ketika status adalah vacant." `php artisan test` tetap lulus 58 tes, 613 assertion (tidak ada test yang menebak teks pesan bawaan Laravel).
+
+### 2026-12-11 · Luqman · #23 · Claude Code
+- Inti permintaan — Verifikasi akses HTTPS deploy Railway (issue #23) menemukan `demo-fp` (branch yang dipantau Railway untuk auto-deploy) tertinggal 36 commit dari `main` — seluruh hasil kerja issue #11, #12, #13, #21, #22, #50 belum pernah sampai ke production. `demo-fp` juga punya 1 commit sendiri (percobaan perbaikan beranda kosong, lihat entri 2026-12-08) yang tidak lengkap dan terbukti belum menyelesaikan masalah di production.
+- Kode terkait — `public/js/app.js` (konflik merge, pertahankan versi `main` yang punya fallback `document.readyState`).
+- Bantuan AI dan pemakaian — Merge `main` ke `demo-fp` untuk membawa seluruh perbaikan dan fitur terbaru ke branch yang dipantau Railway.
+- Verifikasi — Belum diverifikasi ulang di production pasca-merge; perlu dicek lagi setelah Railway selesai auto-deploy dari push ini.
 
 ### 2026-12-11 · Luqman · #25 · Claude Code
 - Inti permintaan — Saat membaca ulang dokumentasi proyek, ditemukan `README.md` bagian "Pengujian" masih menyebut `IuranPaymentTest` menguji "pembayaran parsial", padahal fitur cicilan sudah dihapus total (lihat entri 2026-12-11 · #11, #12, #13) dan test yang sama sekarang justru menguji penolakan pembayaran sebagian.
