@@ -1,13 +1,14 @@
 /* Beranda publik dan slider hero */
 "use strict";
 
-function heroSlides(hero) {
+function heroSlides(hero, hero2, hero3) {
   const slides = HERO_SLIDES.map((s) => ({ ...s }));
-  if (hero) {
-    if (hero.judul) slides[0].title = hero.judul;
-    if (hero.teks) slides[0].text = hero.teks;
-    if (hero.gambar_url) slides[0].image = hero.gambar_url;
-  }
+  [hero, hero2, hero3].forEach((h, i) => {
+    if (!h) return;
+    if (h.judul) slides[i].title = h.judul;
+    if (h.teks) slides[i].text = h.teks;
+    if (h.gambar_url) slides[i].image = h.gambar_url;
+  });
   return slides;
 }
 function heroCopyHTML(slide) {
@@ -63,7 +64,7 @@ Pages.home = {
     return { ...res.data, pesan: res.pesan, profil, agenda: warga };
   },
   view(d) {
-    App.heroSlidesList = heroSlides(d.hero);
+    App.heroSlidesList = heroSlides(d.hero, d.hero2, d.hero3);
     const dem = d.profil && d.profil.demografi;
     const posts = [...d.berita_terbaru.map((p) => ({ ...p, _type: "berita" })), ...d.pengumuman_terbaru.map((p) => ({ ...p, _type: "pengumuman" }))]
       .sort((a, b) => new Date(b.published_at) - new Date(a.published_at)).slice(0, 3);
