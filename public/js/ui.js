@@ -422,14 +422,15 @@ Actions["trx-detail"] = (el) => trxDetailModal(trxRows[el.dataset.id]);
 /* --------------------------- CRUD GENERIK ----------------------------- */
 function crudPage(cfg) {
   const id = cfg.id;
-  const st = { q: "", f: "", page: 1 };
+  const filtersList = cfg.filters || (cfg.filter ? [cfg.filter] : []);
+  const st = { q: "", f: {}, page: 1 };
   const canWrite = () => Auth.can(...cfg.write);
   const rows = () => (App.data ? App.data.res.data : []);
   const fieldsFor = (mode, row) => cfg.fields(mode, row, App.data ? App.data.ctx : {});
 
   async function fetchList() {
     const query = { q: cfg.search ? st.q : undefined, page: cfg.paged ? st.page : undefined, per_page: cfg.paged ? 10 : undefined };
-    if (cfg.filter) query[cfg.filter.name] = st.f;
+    filtersList.forEach((f) => { if (st.f[f.name]) query[f.name] = st.f[f.name]; });
     return Api.get(cfg.endpoint, query);
   }
   function listHTML(res) {
@@ -454,9 +455,9 @@ function crudPage(cfg) {
     view({ res }) {
       return (
         contentHeader(cfg.kicker, cfg.title, cfg.subtitle, canWrite() ? '<button class="btn btn-coral" data-action="' + id + '-add">' + icon("plus", 16) + " " + cfg.addLabel + "</button>" : "") +
-        (cfg.search || cfg.filter ? '<div class="table-toolbar">' +
+        (cfg.search || filtersList.length ? '<div class="table-toolbar">' +
           (cfg.search ? '<label class="search-box">' + icon("search", 16) + '<input data-input="' + id + '-search" placeholder="Cari…" value="' + esc(st.q) + '" aria-label="Cari" /></label>' : "") +
-          (cfg.filter ? '<select data-change="' + id + '-filter" aria-label="' + cfg.filter.label + '"><option value="">' + cfg.filter.label + "</option>" + cfg.filter.options.map((o) => '<option value="' + o.value + '"' + (st.f === o.value ? " selected" : "") + ">" + o.label + "</option>").join("") + "</select>" : "") + "</div>" : "") +
+          filtersList.map((f) => '<select data-change="' + id + '-filter-' + f.name + '" aria-label="' + f.label + '"><option value="">' + f.label + "</option>" + f.options.map((o) => '<option value="' + o.value + '"' + (st.f[f.name] === o.value ? " selected" : "") + ">" + o.label + "</option>").join("") + "</select>").join("") + "</div>" : "") +
         '<section class="panel transaction-panel"><div id="crud-list">' + listHTML(res) + "</div></section>"
       );
     },
@@ -499,7 +500,7 @@ function crudPage(cfg) {
     catch (e) { toastError(e, "Tidak dapat menghapus"); }
   };
   Actions[id + "-search"] = debounce((el) => { st.q = el.value.trim(); st.page = 1; refresh(); });
-  Actions[id + "-filter"] = (el) => { st.f = el.value; st.page = 1; refresh(); };
+  filtersList.forEach((f) => { Actions[id + "-filter-" + f.name] = (el) => { st.f[f.name] = el.value; st.page = 1; refresh(); }; });
   Actions[id + "-page"] = (el) => { st.page = +el.dataset.page; refresh(); };
   if (cfg.actions) Object.entries(cfg.actions).forEach(([name, fn]) => { Actions[id + "-" + name] = (el) => fn(rows().find((r) => String(r.id) === el.dataset.id), el); });
 }
