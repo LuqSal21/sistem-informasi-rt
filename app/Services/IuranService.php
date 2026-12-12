@@ -55,7 +55,7 @@ class IuranService
                 if ($nominal === null) {
                     $rincianDilewati[] = [
                         'properti' => $properti->code,
-                        'alasan' => 'Tarif belum dapat dihitung; periksa riwayat kondisi dan jumlah kamar kos (harus kelipatan 10).',
+                        'alasan' => 'Tarif belum dapat dihitung; properti belum punya riwayat kondisi (status/jumlah kamar) untuk periode ini.',
                     ];
 
                     continue;
