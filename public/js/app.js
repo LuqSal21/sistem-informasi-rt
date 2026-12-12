@@ -386,6 +386,60 @@ Actions["drawer-close"] = () => closeNavs();
 Actions["reload-view"] = () => App.reload();
 Actions["open-maps"] = () => window.open((App.profil && App.profil.kontak && App.profil.kontak.maps_url) || RT.maps, "_blank", "noopener");
 Actions["open-file"] = async (el) => { try { await Api.openFile(el.dataset.url); } catch (e) { toastError(e, "Berkas tidak dapat dibuka"); } };
+Actions["preview-reposition"] = (el) => {
+  const file = el.files && el.files[0];
+  if (!file) return;
+  const form = el.closest("form");
+  const wrap = form && form.querySelector('[data-reposition][data-linked="' + el.name + '"]');
+  if (!wrap) return;
+  const url = URL.createObjectURL(file);
+  let img = wrap.querySelector("img");
+  if (!img) {
+    wrap.classList.remove("is-empty");
+    const placeholder = wrap.querySelector(".repositioner-empty-text");
+    if (placeholder) placeholder.remove();
+    img = document.createElement("img");
+    img.draggable = false;
+    wrap.prepend(img);
+  }
+  img.src = url;
+  img.style.objectPosition = "50% 50%";
+  const hidden = document.getElementById(wrap.dataset.input);
+  if (hidden) hidden.value = "50% 50%";
+};
+
+/* Geser-untuk-atur-posisi foto (gaya reposisi sampul media sosial). */
+document.addEventListener("pointerdown", (e) => {
+  const wrap = e.target.closest("[data-reposition]");
+  const img = wrap && wrap.querySelector("img");
+  if (!wrap || !img || e.target !== img) return;
+  e.preventDefault();
+  const hidden = document.getElementById(wrap.dataset.input);
+  if (!hidden) return;
+  const rect = wrap.getBoundingClientRect();
+  const m = /(-?\d+(?:\.\d+)?)% (-?\d+(?:\.\d+)?)%/.exec(hidden.value);
+  const start = m ? [parseFloat(m[1]), parseFloat(m[2])] : [50, 50];
+  const startX = e.clientX;
+  const startY = e.clientY;
+  const clamp = (n) => Math.max(0, Math.min(100, n));
+  wrap.classList.add("dragging");
+  function move(ev) {
+    const dx = ev.clientX - startX;
+    const dy = ev.clientY - startY;
+    const px = clamp(Math.round(start[0] - (dx / rect.width) * 100));
+    const py = clamp(Math.round(start[1] - (dy / rect.height) * 100));
+    const val = px + "% " + py + "%";
+    img.style.objectPosition = val;
+    hidden.value = val;
+  }
+  function up() {
+    document.removeEventListener("pointermove", move);
+    document.removeEventListener("pointerup", up);
+    wrap.classList.remove("dragging");
+  }
+  document.addEventListener("pointermove", move);
+  document.addEventListener("pointerup", up);
+});
 
 document.addEventListener("click", (e) => {
   if (e.target.hasAttribute && e.target.hasAttribute("data-modal-backdrop")) { Modal.close(); return; }

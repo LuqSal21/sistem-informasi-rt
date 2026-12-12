@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\URL;
 
 class Facility extends Model
 {
-    protected $fillable = ['name', 'type', 'description', 'photo_path', 'is_published', 'sort_order'];
+    protected $fillable = ['name', 'type', 'description', 'photo_path', 'photo_position', 'is_published', 'sort_order'];
 
     protected $hidden = ['photo_path'];
 

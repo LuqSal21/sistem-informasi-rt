@@ -214,6 +214,64 @@ h3 {
   color: var(--navy);
 }
 
+/* ================================================================
+   Repositioner (geser-untuk-atur-posisi foto)
+   ================================================================ */
+.fld-reposition {
+  margin-top: 6px;
+}
+.repositioner {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #e8ecf3;
+  border: 1px solid var(--line);
+  touch-action: none;
+}
+.repositioner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  cursor: grab;
+  user-select: none;
+}
+.repositioner.dragging img {
+  cursor: grabbing;
+}
+.repositioner.is-empty {
+  display: grid;
+  place-items: center;
+}
+.repositioner-empty-text {
+  color: var(--muted);
+  font-size: 12px;
+  padding: 12px;
+  text-align: center;
+}
+.repositioner-hint {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(23, 37, 84, 0.72);
+  color: #fff;
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.repositioner:hover .repositioner-hint,
+.repositioner.dragging .repositioner-hint {
+  opacity: 1;
+}
+.repositioner.is-empty .repositioner-hint {
+  display: none;
+}
+
 .public-header {
   height: 76px;
   background: rgba(255, 255, 255, 0.94);
@@ -3632,6 +3690,8 @@ td small {
   position: relative;
   overflow: hidden;
   background: #dfe4eb;
+  background-size: cover;
+  background-position: center;
 }
 .facility-photo > img {
   width: 100%;
