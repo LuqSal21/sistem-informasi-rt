@@ -15,14 +15,14 @@ class IuranBillingTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_billing_uses_property_tariffs_and_skips_unconfirmed_room_counts(): void
+    public function test_billing_uses_property_tariffs_and_rounds_up_partial_room_blocks(): void
     {
         Sanctum::actingAs(User::factory()->create(['role' => 'bendahara']));
         $aturan = $this->buatAturan();
         $kosong = $this->buatProperti('A-01', 'vacant');
         $dihuni = $this->buatProperti('A-02', 'occupied');
         $kos = $this->buatProperti('A-03', 'occupied', 20);
-        $kosBelumPasti = $this->buatProperti('A-04', 'occupied', 12);
+        $kosSebagianBlok = $this->buatProperti('A-04', 'occupied', 12);
 
         $this->postJson('/api/v1/admin/iuran/tagihan', [
             'aturan_id' => $aturan->id,
@@ -32,12 +32,21 @@ class IuranBillingTest extends TestCase
                 $this->pilihanTagihan($kosong),
                 $this->pilihanTagihan($dihuni),
                 $this->pilihanTagihan($kos),
-                $this->pilihanTagihan($kosBelumPasti),
+                $this->pilihanTagihan($kosSebagianBlok),
             ],
         ])->assertCreated()
-            ->assertJsonPath('data.dibuat', 3)
+            ->assertJsonPath('data.dibuat', 4)
+            ->assertJsonPath('data.dilewati', 0);
+
+        // Properti belum punya riwayat kondisi untuk periode sebelum ia dibuat, sehingga dilewati.
+        $this->postJson('/api/v1/admin/iuran/tagihan', [
+            'aturan_id' => $aturan->id,
+            'periode' => '2000-01',
+            'properties' => [$this->pilihanTagihan($dihuni)],
+        ])->assertCreated()
+            ->assertJsonPath('data.dibuat', 0)
             ->assertJsonPath('data.dilewati', 1)
-            ->assertJsonPath('data.rincian_dilewati.0.properti', 'A-04');
+            ->assertJsonPath('data.rincian_dilewati.0.properti', 'A-02');
 
         $this->assertDatabaseHas('dues', [
             'property_id' => $kosong->id,
@@ -56,8 +65,11 @@ class IuranBillingTest extends TestCase
             'property_id' => $kos->id,
             'amount' => 200000,
         ]);
-        $this->assertDatabaseMissing('dues', ['property_id' => $kosBelumPasti->id]);
-
+        // 12 kamar dibulatkan ke atas menjadi 2 blok (1-10 dan 11-20), bukan dilewati.
+        $this->assertDatabaseHas('dues', [
+            'property_id' => $kosSebagianBlok->id,
+            'amount' => 200000,
+        ]);
         $aturanLain = $this->buatAturan('Aturan lain', 90000);
         $this->postJson('/api/v1/admin/iuran/tagihan', [
             'aturan_id' => $aturanLain->id,
@@ -70,7 +82,7 @@ class IuranBillingTest extends TestCase
         ])->assertCreated()->assertJsonPath('data.dibuat', 0)
             ->assertJsonPath('data.dilewati', 3);
 
-        $this->assertDatabaseCount('dues', 3);
+        $this->assertDatabaseCount('dues', 4);
     }
 
     public function test_resident_sees_only_property_dues_and_unavailable_message_when_none_exist(): void

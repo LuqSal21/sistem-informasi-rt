@@ -53,11 +53,11 @@ class Property extends Model
         }
 
         $jumlahKamar = (int) $kondisi->room_count;
-        if ($jumlahKamar < 1 || $jumlahKamar % 10 !== 0) {
+        if ($jumlahKamar < 1) {
             return null;
         }
 
-        return intdiv($jumlahKamar, 10) * $aturan->amount_per_10_rooms;
+        return (int) ceil($jumlahKamar / 10) * $aturan->amount_per_10_rooms;
     }
 
     public function users(): HasMany
