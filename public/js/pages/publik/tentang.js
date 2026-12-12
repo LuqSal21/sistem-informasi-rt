@@ -4,7 +4,7 @@
 {
   function leaderPortrait(p, cls) {
     const ini = initialsOf(p.name);
-    return '<div class="' + cls + '">' + (p.photo_url ? '<img src="' + esc(p.photo_url) + '" alt="' + esc(p.name) + '" />' : esc(ini)) + "</div>";
+    return '<div class="' + cls + '">' + (p.photo_url ? '<img src="' + esc(p.photo_url) + '" alt="' + esc(p.name) + '"' + (p.photo_position ? ' style="object-position:' + esc(p.photo_position) + '"' : "") + ' />' : esc(ini)) + "</div>";
   }
 
   let visionIndex = 0;

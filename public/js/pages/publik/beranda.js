@@ -8,6 +8,7 @@ function heroSlides(hero, hero2, hero3) {
     if (h.judul) slides[i].title = h.judul;
     if (h.teks) slides[i].text = h.teks;
     if (h.gambar_url) slides[i].image = h.gambar_url;
+    if (h.posisi) slides[i].position = h.posisi;
   });
   return slides;
 }
@@ -20,7 +21,7 @@ function heroSliderHTML(slides) {
   const slide = slides[App.heroSlide];
   return (
     '<section class="photo-hero" aria-label="Sorotan informasi ' + RT.name + '">' +
-    slides.map((s, i) => '<div class="photo-hero-bg' + (i === App.heroSlide ? " active" : "") + '"' + (s.image ? ' style="background-image:url(&quot;' + esc(s.image) + '&quot;)"' : '') + '></div>').join("") +
+    slides.map((s, i) => '<div class="photo-hero-bg' + (i === App.heroSlide ? " active" : "") + '"' + (s.image ? ' style="background-image:url(&quot;' + esc(s.image) + '&quot;);background-position:' + esc(s.position || "center") + '"' : '') + '></div>').join("") +
     '<div class="photo-hero-shade"></div><div class="container photo-hero-inner"><div class="photo-hero-copy" data-hero-copy>' + heroCopyHTML(slide) + "</div>" +
     '<div class="photo-hero-side"><span>SOROTAN</span><strong data-hero-index>' + pad2(App.heroSlide + 1) + "</strong><small>/ " + pad2(slides.length) + "</small></div></div>" +
     '<div class="container photo-hero-controls"><div class="hero-dots">' +
@@ -85,7 +86,7 @@ Pages.home = {
       '<button class="btn btn-navy" data-action="go" data-to="/tentang">Kenali ' + RT.name + " lebih dekat " + icon("arrow", 16) + "</button></div>" +
       '<div class="home-leaders"><div class="home-leaders-head"><div><span>PERANGKAT ' + RT.name.toUpperCase() + "</span><strong>Siap melayani warga</strong></div></div>" +
       (d.pengurus.length
-        ? '<div class="home-leader-grid">' + d.pengurus.map((p) => '<article class="leader-tile">' + (p.photo_url ? '<img src="' + esc(p.photo_url) + '" alt="' + esc(p.name) + '" />' : '<div class="leader-initials">' + esc(initialsOf(p.name)) + "</div>") + "<div><strong>" + esc(p.name) + "</strong><span>" + esc(p.position) + "</span></div></article>").join("") + "</div>"
+        ? '<div class="home-leader-grid">' + d.pengurus.map((p) => '<article class="leader-tile">' + (p.photo_url ? '<img src="' + esc(p.photo_url) + '" alt="' + esc(p.name) + '"' + (p.photo_position ? ' style="object-position:' + esc(p.photo_position) + '"' : "") + ' />' : '<div class="leader-initials">' + esc(initialsOf(p.name)) + "</div>") + "<div><strong>" + esc(p.name) + "</strong><span>" + esc(p.position) + "</span></div></article>").join("") + "</div>"
         : '<p class="muted-note">Struktur pengurus belum tersedia.</p>') +
       "</div></section>" +
       '<section class="section container" id="pengumuman">' +
