@@ -346,3 +346,9 @@ Tambahkan entri ketika AI membantu menulis, menyesuaikan, menjelaskan, meninjau,
 - Kode terkait — `bootstrap/app.php` (`$middleware->trustProxies(at: '*')`).
 - Bantuan AI dan pemakaian — Memasang Volume Railway di `/app/storage/app` (lewat dashboard Railway, bukan kode) agar foto tidak hilang lagi di deploy berikutnya, lalu mengunggah ulang 14 foto yang hilang (banner, logo, 1 foto pengurus, 5 foto fasilitas, 4 sampul berita) lewat endpoint admin yang sudah ada. Menambahkan `trustProxies(at: '*')` di `bootstrap/app.php` agar `route()`/`url()` menghasilkan skema `https://` yang benar di belakang reverse proxy Railway manapun (bukan hanya Railway, perbaikan ini berlaku umum untuk deployment di belakang proxy TLS-termination apa pun).
 - Verifikasi — `php artisan test` lulus 58 tes, 621 assertion. Dicek lewat `curl` ke production: seluruh endpoint foto (`/api/v1/publik/foto/pengurus/1`, `/fasilitas/1-5`, sampul berita) kembali 200 setelah upload ulang, dan URL banner/logo sudah konsisten `https://`.
+
+### 13 Desember 2026 · Muhammad Hanif Nasrullah · Umum · Claude
+- Inti permintaan — Memperbaiki legenda "Pemasukan" dan "Pengeluaran" di grafik batang halaman Laporan Keuangan yang tampil tercoret dan saling menempel (berdasarkan tangkapan layar).
+- Kode terkait — `public/js/pages/publik/laporan-keuangan.js` (fungsi `barChartHTML`, markup legenda); `public/css/tambahan.css` (aturan `.chart-legend`); class `.legend` di `public/css/styles.css` (tidak diubah).
+- Bantuan AI dan pemakaian — AI menemukan penyebabnya: teks legenda ditaruh di dalam elemen `.legend` yang di CSS didefinisikan sebagai garis warna 16×3 px, sehingga teks meluber dan tertimpa garis.
+- Verifikasi — Diuji manual oleh Hanif di loakl pada halaman Laporan Keuangan: legenda tampil normal (garis warna di samping teks, tidak tercoret, tidak bertumpuk).
