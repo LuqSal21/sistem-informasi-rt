@@ -2,12 +2,67 @@
 
 Kerangka aplikasi Laravel untuk Sistem Informasi RT. Skema awal menyediakan akun, token Sanctum, pengaturan, audit log, dan properti. Migrasi modul dan route API ditambahkan bersama handler masing-masing.
 
+---
+
+## Informasi Proyek & Kelompok
+
+| Atribut | Keterangan |
+| :--- | :--- |
+| **Judul Proyek** | Sistem Informasi RT 007 RW 002 Perumahan Sukolilo Park Regency |
+| **Mata Kuliah** | ER234302 Pemrograman Web (M) |
+| **Nama Kelompok** | PWEB (M) - M04 |
+| **Mitra** | RT 007 RW 002 Perumahan Sukolilo Park Regency |
+| **Narahubung Mitra** | Bapak Adi Gunawan (Ketua RT) |
+| **Dosen Pengampu** | 1. Muhammad Alfian, S.Tr.Kom., M.Tr.<br>2. Bintang Nuralamsyah, S.Kom., M.Kom. |
+
+### Anggota Kelompok & Pembagian Peran
+
+| No | Nama Lengkap | NRP | Peran Utama | Tanggung Jawab Teknis |
+| :-: | :--- | :---: | :---: | :--- |
+| 1 | **Abdul Ghofur Luqman Salim** | `5053251007` | Back-end (Non-Keuangan) | Modul properti/kavling, pengguna & izin akses, berita, pengumuman, agenda, fasilitas, pengurus, pengaduan, pengaturan profil RT, serta deployment (Railway) |
+| 2 | **Muhammad Hanif Nasrullah** | `5053251022` | Front-end | Antarmuka SPA (`public/js/pages/*`), integrasi halaman warga & admin ke endpoint API, alur pengaduan |
+| 3 | **Safia Rashida Raya** | `5053251026` | Back-end (Keuangan) | Modul iuran (tagihan & verifikasi pembayaran), transaksi kas, kategori transaksi, laporan keuangan |
+
+---
+
+## Ringkasan Proyek
+
+**RT 007 RW 002 Perumahan Sukolilo Park Regency** sebelumnya mencatat iuran dan kas warga sepenuhnya manual lewat Excel dan WhatsApp -- bendahara harus menelusuri chat atau mengecek Excel satu per satu setiap kali ada pertanyaan status pembayaran, dan riwayat per kavling berantakan terutama untuk rumah kontrakan yang penghuninya berganti.
+
+Sistem ini dibangun untuk menyediakan satu sumber kebenaran: status iuran per kavling, riwayat kas yang bisa ditelusuri, dan proses verifikasi pembayaran yang statusnya jelas (menunggu/terverifikasi/ditolak) -- tanpa mengubah kebiasaan warga membayar lewat transfer lalu konfirmasi, karena cara itu sudah berjalan dan dipercaya warga selama ini. Penjelasan lebih lengkap mengenai persona, rancangan data, dan keputusan desain ada di [`PROSES.md`](PROSES.md).
+
+> **Catatan Ruang Lingkup:** Sistem ini sengaja tidak menyimpan data personal warga per individu (nama lengkap, NIK, dll.) -- lihat bagian 3 di [`PROSES.md`](PROSES.md) untuk alasannya.
+
+---
+
+## Struktur Direktori
+
+```text
+sistem-informasi-rt/
+├── app/
+│   ├── Http/Controllers/Api/V1/   # Controller per modul (Admin/, Warga/, Publik/, Auth/)
+│   ├── Models/                    # User, Property, Due, DuePayment, Transaction, dll.
+│   └── Services/                  # IuranService, ProfilService, dll.
+├── config/rt.php                  # Matriks izin per peran & flag modul
+├── database/migrations/
+├── docs/                          # Catatan keputusan & validasi per issue
+├── public/
+│   ├── index.html                 # Entry point SPA
+│   └── css/, js/pages/            # Frontend vanilla JS (hash-router)
+├── routes/api.php
+├── tests/
+├── AI-LOG.md                      # Catatan penggunaan AI (wajib)
+├── PROSES.md                      # Proses berpikir: persona, data, keputusan desain, kendala
+└── README.md
+```
+
+---
+
 ## Persyaratan
 
 - PHP 8.3 atau lebih baru dengan ekstensi PDO MySQL
 - Composer 2
 - MySQL 8 atau MariaDB yang kompatibel
-- Node.js hanya jika menjalankan build asset Vite
 
 ## Menyiapkan proyek
 
