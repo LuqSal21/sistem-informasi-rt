@@ -32,7 +32,7 @@ Entitas inti dan alasan bentuknya:
 
 **Trade-off**: pengurus tidak bisa melihat daftar warga secara individual dari aplikasi ini (nama lengkap semua penghuni, status KK per orang, dll.) -- kalau kebutuhan itu muncul, tetap harus dicatat manual di luar sistem seperti sebelumnya. Laporan demografi publik juga jadi terbatas pada angka agregat (jumlah per kategori), tidak bisa dirinci ke tingkat kavling atau individu. Kami menerima trade-off ini karena RT tidak pernah benar-benar meminta fitur itu secara eksplisit, dan risiko kebocoran data personal dinilai jauh lebih berbahaya daripada manfaat kemudahan administratif yang didapat.
 
-## 4. Kendala yang Ditemui (minimal 2)
+## 4. Kendala yang Ditemui
 
 Tiga kendala di bawah ini semuanya nyata terjadi dan tercatat di `AI-LOG.md`, mencakup tiga lapisan berbeda: frontend (race condition), logika bisnis (relasi data), dan infrastruktur deployment.
 
