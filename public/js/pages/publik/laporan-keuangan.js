@@ -18,7 +18,7 @@
         '<div class="bar income-bar" style="height:' + h(s.pemasukan) + '%"><span>Pemasukan ' + rupiah(s.pemasukan) + "</span></div>" +
         '<div class="bar expense-bar" style="height:' + h(s.pengeluaran) + '%"><span>Pengeluaran ' + rupiah(s.pengeluaran) + "</span></div></div>" +
         "<label>" + bulanPendek(s.bulan) + "</label></div>").join("") +
-      '</div><div class="chart-caption chart-legend"><span class="legend income">Pemasukan</span><span class="legend expense">Pengeluaran</span></div></div>'
+      '</div><div class="chart-caption chart-legend"><span><i class="legend income"></i>Pemasukan</span><span><i class="legend expense"></i>Pengeluaran</span></div></div>'
     );
   }
 
