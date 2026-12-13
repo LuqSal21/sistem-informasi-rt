@@ -117,9 +117,7 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .post-card h3 { color: var(--navy); font-size: 16px; line-height: 1.45; margin-top: 18px; }
 .post-card p { color: var(--muted); font-size: 12px; line-height: 1.65; margin: 10px 0; }
 .post-card .text-link { margin-top: auto; align-self: flex-start; }
-.post-cover { width: calc(100% + 44px); margin: -22px -22px 14px; height: 140px; object-fit: cover; }
-.post-cover.large { width: 100%; margin: 0 0 18px; height: auto; max-height: 280px; border-radius: 8px; }
-.post-body p { color: #344054; font-size: 14px; line-height: 1.75; margin-bottom: 12px; }
+.post-cover { width: calc(100% + 44px); max-width: none; margin: -22px -22px 14px; height: 140px; object-fit: cover; }.post-body p { color: #344054; font-size: 14px; line-height: 1.75; margin-bottom: 12px; }
 .post-by { color: var(--muted) !important; font-size: 12px !important; margin-top: 18px; }
 .news-list-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
 
